@@ -293,62 +293,70 @@ button {
   background: #000;
   color: #fff;
 }
+.reel {
+  cursor: pointer; /* click anywhere to continue down */
+}
 .reel__inner {
   position: absolute;
   inset: 0;
   will-change: transform;
 }
-/* Slideshow: each image shown whole, centred on the black stage,
-   crossfading with a gentle settle */
+/* Slideshow: full screen, no black. The whole picture sits in front
+   (object-fit: contain — never cut off); behind it the same picture is
+   enlarged and blurred to fill whatever space is left. The front image's
+   edges fade softly into that fill so it reads as one picture. */
 .reel__slide {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 88px var(--gutter) 120px;
+  overflow: hidden;
   opacity: 0;
   transition: opacity 0.7s var(--ease-quart);
 }
 .reel__slide.is-active {
   opacity: 1;
 }
-.reel__slide img {
+.reel__fill {
+  position: absolute;
+  inset: 0;
   display: block;
-  width: auto;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(34px) saturate(1.05);
+  transform: scale(1.18);
+  transition: transform 3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reel__slide.is-active .reel__fill {
+  transform: scale(1.12);
+}
+.reel__full {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.reel__img {
+  /* exactly the largest size that shows the whole picture */
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: block;
+  width: min(100vw, calc(100vh * var(--ar, 1.78)));
+  width: min(100vw, calc(100svh * var(--ar, 1.78)));
   height: auto;
-  /* fit between the header and the bottom labels, whole image visible */
-  max-width: min(100%, 1500px);
-  max-height: calc(100vh - 208px);
-  max-height: calc(100svh - 208px);
-  object-fit: contain;
-  border-radius: 10px;
-  transform: scale(1.03);
-  transition: transform 2.8s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.reel__slide.is-active img {
-  transform: scale(1);
-}
-.reel__now {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  min-height: 44px;
-  font-size: 13px;
-  text-align: center;
-  color: #fff;
-  transition: color 0.3s;
-}
-.reel__now:hover {
-  color: var(--accent);
-}
-.reel__count {
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  color: rgba(255, 255, 255, 0.6);
-}
-.reel__title {
-  font-weight: 500;
+  aspect-ratio: var(--ar, 1.78);
+  object-fit: cover;
+  transform: translate(-50%, -50%);
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 9%, #000 91%, transparent),
+    linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent, #000 9%, #000 91%, transparent),
+    linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent);
+  mask-composite: intersect;
 }
 .reel__shade {
   position: absolute;
@@ -357,70 +365,6 @@ button {
   background: #000;
   opacity: 0;
   pointer-events: none;
-}
-.reel::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0 0;
-  z-index: 1;
-  height: 40%;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.5), transparent);
-  pointer-events: none;
-}
-.reel__meta {
-  position: absolute;
-  right: var(--gutter);
-  bottom: clamp(20px, 4vh, 40px);
-  left: var(--gutter);
-  z-index: 2;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-}
-.reel__tag {
-  font-size: 13px;
-  line-height: 1.45;
-  color: rgba(255, 255, 255, 0.8);
-}
-.reel__scroll {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #fff;
-  cursor: pointer;
-}
-.reel__line {
-  position: relative;
-  width: 56px;
-  height: 1px;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.35);
-}
-.reel__line::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--accent);
-  transform: translateX(-100%);
-  animation: line-run 2.2s var(--ease-out) infinite;
-}
-@keyframes line-run {
-  0% {
-    transform: translateX(-100%);
-  }
-  60%,
-  100% {
-    transform: translateX(100%);
-  }
 }
 
 /* White page that rides up over the reel */
@@ -1274,9 +1218,6 @@ button {
   .menu__foot > span {
     display: none;
   }
-  .reel__tag {
-    display: none;
-  }
 }
 
 /* ── Reduced motion ─────────────────────────────────────────────────── */
@@ -1289,9 +1230,6 @@ button {
     opacity: 1;
     transform: none;
     transition: none;
-  }
-  .reel__line::after {
-    animation: none;
   }
   .menu,
   .menu__link,

@@ -24,6 +24,7 @@ import {
   contextImages,
   featured,
   heroSlugs,
+  heroFullBleed,
   getProject,
   isVideo,
   legacyRedirect,
@@ -513,7 +514,7 @@ function Reel() {
   let section;
   let inner;
   let shade;
-  let meta;
+  let gliding = false;
   const [index, setIndex] = createSignal(0);
   const [visible, setVisible] = createSignal(true);
   const n = heroSlides.length;
@@ -523,10 +524,35 @@ function Reel() {
     return d <= 1 || d === n - 1;
   };
 
+  // Glide down to the "Industrial Ideation" heading just below the slideshow
+  const glide = () => {
+    const target = section.offsetHeight;
+    gliding = true;
+    const done = () => (gliding = false);
+    if (lenis) {
+      lenis.scrollTo(target, { duration: 1.1, lock: true, force: true, onComplete: done });
+      setTimeout(done, 1600); // safety net
+    } else {
+      window.scrollTo({ top: target, behavior: reducedMotion ? "auto" : "smooth" });
+      setTimeout(done, 900);
+    }
+  };
+
   onMount(() => {
     const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
     io.observe(section);
     onCleanup(() => io.disconnect());
+
+    // Any downward scroll that starts inside the slideshow glides the rest of
+    // the way to the heading
+    if (lenis) {
+      const off = lenis.on("scroll", (l) => {
+        if (gliding || l.direction !== 1) return;
+        const y = l.scroll;
+        if (y > 1 && y < section.offsetHeight - 4) glide();
+      });
+      onCleanup(off);
+    }
 
     if (reducedMotion) return; // no auto-advancing for reduced motion
     const timer = setInterval(() => {
@@ -546,65 +572,68 @@ function Reel() {
       };
       gsap.to(inner, { yPercent: 38, scale: 1.06, ease: "none", scrollTrigger: st });
       gsap.to(shade, { opacity: 1, ease: "none", scrollTrigger: st });
-      gsap.to(meta, {
-        opacity: 0,
-        y: -40,
-        ease: "none",
-        scrollTrigger: { ...st, end: "35% top" },
-      });
     },
   );
 
-  const current = () => heroSlides[index()];
-
   return (
-    <section class="reel" ref={section} aria-label="Industrial Ideation project slideshow">
+    <section
+      class="reel"
+      ref={section}
+      aria-label="Industrial Ideation project slideshow — click to continue"
+      onClick={glide}
+    >
       <div class="reel__inner" ref={inner}>
         <For each={heroSlides}>
-          {(p, i) => (
-            <div
-              class="reel__slide"
-              classList={{ "is-active": i() === index() }}
-              aria-hidden="true"
-            >
-              <img
-                srcset={near(i()) ? srcSet(p.cover) : undefined}
-                sizes="(max-width: 799px) 100vw, 86vw"
-                src={near(i()) ? asset(p.cover) : undefined}
-                alt=""
-                decoding="async"
-                fetchpriority={i() === 0 ? "high" : "auto"}
-              />
-            </div>
-          )}
+          {(p, i) => {
+            const fullBleed = heroFullBleed.includes(p.slug);
+            return (
+              <div
+                class="reel__slide"
+                classList={{ "is-active": i() === index() }}
+                aria-hidden="true"
+              >
+                <Show
+                  when={!fullBleed}
+                  fallback={
+                    <img
+                      class="reel__full"
+                      srcset={near(i()) ? srcSet(p.cover) : undefined}
+                      sizes="100vw"
+                      src={near(i()) ? asset(p.cover) : undefined}
+                      alt=""
+                      decoding="async"
+                    />
+                  }
+                >
+                  {/* behind: the same picture, enlarged + blurred to fill the screen */}
+                  <img
+                    class="reel__fill"
+                    src={
+                      near(i())
+                        ? asset(p.cover.startsWith("/studio/") ? p.cover.replace(/\.jpg$/, "-1200.jpg") : p.cover)
+                        : undefined
+                    }
+                    alt=""
+                    decoding="async"
+                  />
+                  {/* front: the whole picture, nothing cut off */}
+                  <img
+                    class="reel__img"
+                    style={{ "--ar": p.ar }}
+                    srcset={near(i()) ? srcSet(p.cover) : undefined}
+                    sizes="100vw"
+                    src={near(i()) ? asset(p.cover) : undefined}
+                    alt=""
+                    decoding="async"
+                    fetchpriority={i() === 0 ? "high" : "auto"}
+                  />
+                </Show>
+              </div>
+            );
+          }}
         </For>
       </div>
       <div class="reel__shade" ref={shade} />
-      <div class="reel__meta" ref={meta}>
-        <p class="reel__tag">
-          Industrial design
-          <br />
-          &amp; engineering studio
-        </p>
-        <a
-          href={`/portfolio/${current().slug}`}
-          class="reel__now"
-          onClick={onLinkClick}
-        >
-          <span class="reel__count">
-            {String(index() + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
-          </span>
-          <span class="reel__title">{current().title}</span>
-        </a>
-        <button
-          type="button"
-          class="reel__scroll"
-          onClick={() => scrollToY(section.offsetHeight, true)}
-        >
-          Scroll
-          <span class="reel__line" aria-hidden="true" />
-        </button>
-      </div>
     </section>
   );
 }

@@ -450,6 +450,8 @@ export const featured = [
 
 // Landing page slideshow — these projects only, in this order
 export const heroSlugs = ["oil-massager", "autofade-trimmer", "golf-putting-tool", "greenhouse"];
+// Slides shown full screen as-is (no blurred sides) — scenes that already fit
+export const heroFullBleed = ["greenhouse"];
 
 export const getProject = (slug) => projects.find((p) => p.slug === slug);
 
