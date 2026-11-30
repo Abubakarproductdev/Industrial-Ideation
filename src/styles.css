@@ -1479,21 +1479,59 @@ button {
     max-width: none;
     margin: 0 var(--tile-gap) 28px;
   }
+  /* Filters sit in a 2 × 2 grid so every option is visible, no side-scroll */
   .seg {
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .seg::-webkit-scrollbar {
-    display: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .seg__btn {
-    flex: 1 0 auto;
     min-width: 0;
     gap: 12px;
   }
 }
 
 @media (max-width: 720px) {
+  /* The desktop indent would squeeze the About text into a narrow column */
+  .about__body {
+    margin-left: 0;
+  }
+  /* Comparison tables stack: each row becomes a card with labelled values */
+  .chapter__table {
+    overflow: visible;
+  }
+  .chapter__table table,
+  .chapter__table tbody {
+    display: block;
+    min-width: 0;
+  }
+  .chapter__table thead {
+    display: none;
+  }
+  .chapter__table tr {
+    display: block;
+    padding: 16px 0;
+    border-top: 1px solid var(--line);
+  }
+  .chapter__table td,
+  .chapter__table td:first-child {
+    display: block;
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+  .chapter__table td + td {
+    margin-top: 10px;
+  }
+  .chapter__table td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
   .gallery {
     grid-template-columns: 1fr;
   }

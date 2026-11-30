@@ -1219,7 +1219,9 @@ function CaseStudyPage(props) {
                         <For each={ch.table.rows}>
                           {(row) => (
                             <tr>
-                              <For each={row}>{(cell) => <td>{cell}</td>}</For>
+                              <For each={row}>
+                                {(cell, i) => <td data-label={ch.table.head[i()]}>{cell}</td>}
+                              </For>
                             </tr>
                           )}
                         </For>
