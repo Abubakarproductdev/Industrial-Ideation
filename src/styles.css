@@ -159,8 +159,7 @@ button {
   align-items: center;
   justify-content: space-between;
   padding: 18px var(--gutter);
-  color: #fff;
-  mix-blend-mode: difference; /* white over dark areas, black over the page */
+  color: var(--accent); /* orange reads on both the white page and dark images */
   pointer-events: none;
 }
 .site-header > * {
@@ -322,45 +321,52 @@ button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  margin: clamp(26px, 3vw, 44px) 0 0;
+  gap: 14px;
+  margin: clamp(28px, 3.2vw, 48px) 0 0;
+  padding: 0 8px;
   color: var(--accent);
-  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: clamp(10px, 0.78vw, 12px);
-  font-weight: 400;
-  line-height: 1.5;
-  letter-spacing: 0.16em;
+  font-family: "Space Grotesk", "Inter", system-ui, sans-serif;
+  line-height: 1.35;
   text-transform: uppercase;
   text-align: center;
 }
 .title__rule {
   display: block;
-  width: 44px;
-  height: 1px;
-  margin-bottom: 6px;
+  width: 56px;
+  height: 2px;
+  margin-bottom: 4px;
   background: currentColor;
   transform-origin: center;
 }
 .title__tag {
   opacity: 0;
+  font-size: clamp(12px, 1vw, 15px);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-wrap: balance;
+}
+.title__word {
+  display: inline-block;
   white-space: nowrap;
 }
-.title__steps {
-  color: color-mix(in srgb, var(--accent) 72%, transparent);
-}
-.title__steps > span {
+.title__char {
   display: inline-block;
 }
 .title__steps {
+  font-size: clamp(10px, 0.74vw, 11px);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: var(--accent);
   text-wrap: balance;
 }
 .title__steps > span {
+  display: inline-block;
   white-space: nowrap;
 }
 .title__steps > span:not(:last-child)::after {
   content: "/";
-  margin-left: 0.9em;
-  opacity: 0.55;
+  margin: 0 0.85em;
+  opacity: 0.45;
 }
 
 /* ── Sections ───────────────────────────────────────────────────────── */

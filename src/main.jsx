@@ -540,32 +540,42 @@ function TitleSection() {
         },
       );
 
-      // Tagline: a hairline draws out, the first line decodes, then the
-      // process steps blur in one after another. It stays put afterwards.
-      const finalText = tag.textContent;
-      const glyphs = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/&#+";
-      const decode = { p: 0 };
+      // Tagline: a hairline draws out, the first line rises in letter by
+      // letter, then the process steps blur in one after another. It stays
+      // put afterwards.
+      const finalText = tag.textContent.trim();
+      tag.setAttribute("aria-label", finalText);
+      tag.textContent = "";
+      const chars = [];
+      finalText.split(" ").forEach((word, wi) => {
+        if (wi) tag.append(" ");
+        const w = document.createElement("span");
+        w.className = "title__word";
+        w.setAttribute("aria-hidden", "true");
+        for (const c of word) {
+          const ch = document.createElement("span");
+          ch.className = "title__char";
+          ch.textContent = c;
+          w.append(ch);
+          chars.push(ch);
+        }
+        tag.append(w);
+      });
+
       const tl = gsap.timeline({ delay: 0.7 });
       tl.fromTo(rule, { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "expo.inOut" })
-        .set(tag, { opacity: 1 }, "-=0.35")
-        .to(
-          decode,
+        .set(tag, { opacity: 1 }, "-=0.4")
+        .fromTo(
+          chars,
+          { opacity: 0, yPercent: 70, filter: "blur(6px)" },
           {
-            p: 1,
-            duration: 1.1,
-            ease: "power2.out",
-            onUpdate() {
-              const shown = Math.floor(decode.p * finalText.length);
-              let out = finalText.slice(0, shown);
-              for (let i = shown; i < finalText.length; i++) {
-                const c = finalText[i];
-                out += c === " " ? " " : glyphs[(Math.random() * glyphs.length) | 0];
-              }
-              tag.textContent = out;
-            },
-            onComplete() {
-              tag.textContent = finalText;
-            },
+            opacity: 1,
+            yPercent: 0,
+            filter: "blur(0px)",
+            duration: 0.8,
+            ease: "expo.out",
+            stagger: 0.022,
+            clearProps: "filter",
           },
           "<",
         )
@@ -581,7 +591,7 @@ function TitleSection() {
             stagger: 0.09,
             clearProps: "filter",
           },
-          "-=0.55",
+          "-=0.45",
         );
 
       // Words drift apart while scrolling past
