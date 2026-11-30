@@ -17,7 +17,6 @@
   --gutter: clamp(16px, 3.2vw, 48px);
   --max: 1440px;
   --tile-gap: 10px;
-  --grid-max: 1340px; /* keeps work tiles from getting huge on wide screens */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-quart: cubic-bezier(0.76, 0, 0.24, 1);
 }
@@ -161,7 +160,7 @@ button {
   justify-content: space-between;
   padding: 18px var(--gutter);
   color: #fff;
-  mix-blend-mode: difference; /* white over the reel, black over the page */
+  mix-blend-mode: difference; /* white over dark areas, black over the page */
   pointer-events: none;
 }
 .site-header > * {
@@ -284,90 +283,7 @@ button {
   color: rgba(255, 255, 255, 0.55);
 }
 
-/* ── Reel (autoplay video) ──────────────────────────────────────────── */
-.reel {
-  position: relative;
-  height: 100vh;
-  height: 100svh;
-  overflow: hidden;
-  background: #000;
-  color: #fff;
-}
-.reel {
-  cursor: pointer; /* click anywhere to continue down */
-}
-.reel__inner {
-  position: absolute;
-  inset: 0;
-  will-change: transform;
-}
-/* Slideshow: full screen, no black. The whole picture sits in front
-   (object-fit: contain — never cut off); behind it the same picture is
-   enlarged and blurred to fill whatever space is left. The front image's
-   edges fade softly into that fill so it reads as one picture. */
-.reel__slide {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  opacity: 0;
-  transition: opacity 0.7s var(--ease-quart);
-}
-.reel__slide.is-active {
-  opacity: 1;
-}
-.reel__fill {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: blur(34px) saturate(1.05);
-  transform: scale(1.18);
-  transition: transform 3s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.reel__slide.is-active .reel__fill {
-  transform: scale(1.12);
-}
-.reel__full {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.reel__img {
-  /* exactly the largest size that shows the whole picture */
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  display: block;
-  width: min(100vw, calc(100vh * var(--ar, 1.78)));
-  width: min(100vw, calc(100svh * var(--ar, 1.78)));
-  height: auto;
-  aspect-ratio: var(--ar, 1.78);
-  object-fit: cover;
-  transform: translate(-50%, -50%);
-  -webkit-mask-image:
-    linear-gradient(to right, transparent, #000 9%, #000 91%, transparent),
-    linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to right, transparent, #000 9%, #000 91%, transparent),
-    linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent);
-  mask-composite: intersect;
-}
-.reel__shade {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: #000;
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* White page that rides up over the reel */
+/* Page body */
 .sheet {
   position: relative;
   z-index: 2;
@@ -451,13 +367,7 @@ button {
   display: flex;
   flex-direction: column;
   gap: var(--tile-gap);
-  max-width: var(--grid-max);
-  margin: 0 auto;
   padding: 0 var(--tile-gap);
-}
-.work__bar {
-  max-width: var(--grid-max);
-  margin: 0 auto;
 }
 
 /* Gap-free masonry: columns stretch to equal height, tiles in shorter

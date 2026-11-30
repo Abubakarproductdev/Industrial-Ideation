@@ -23,8 +23,6 @@ import {
   contact,
   contextImages,
   featured,
-  heroSlugs,
-  heroFullBleed,
   getProject,
   isVideo,
   legacyRedirect,
@@ -472,7 +470,6 @@ function Home() {
   }
   return (
     <main class="route">
-      <Reel />
       <div class="sheet">
         <TitleSection />
         <section class="work" id="work">
@@ -505,139 +502,6 @@ function Home() {
   );
 }
 
-// ── Hero slideshow: every project thumbnail, one after another ──────
-const SLIDE_MS = 2000;
-// The projects chosen for the landing page (heroSlugs in data.js)
-const heroSlides = heroSlugs.map(getProject).filter(Boolean);
-
-function Reel() {
-  let section;
-  let inner;
-  let shade;
-  let gliding = false;
-  const [index, setIndex] = createSignal(0);
-  const [visible, setVisible] = createSignal(true);
-  const n = heroSlides.length;
-  // only the current, previous and next images are loaded
-  const near = (i) => {
-    const d = (i - index() + n) % n;
-    return d <= 1 || d === n - 1;
-  };
-
-  // Glide down to the "Industrial Ideation" heading just below the slideshow
-  const glide = () => {
-    const target = section.offsetHeight;
-    gliding = true;
-    const done = () => (gliding = false);
-    if (lenis) {
-      lenis.scrollTo(target, { duration: 1.1, lock: true, force: true, onComplete: done });
-      setTimeout(done, 1600); // safety net
-    } else {
-      window.scrollTo({ top: target, behavior: reducedMotion ? "auto" : "smooth" });
-      setTimeout(done, 900);
-    }
-  };
-
-  onMount(() => {
-    const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
-    io.observe(section);
-    onCleanup(() => io.disconnect());
-
-    // Any downward scroll that starts inside the slideshow glides the rest of
-    // the way to the heading
-    if (lenis) {
-      const off = lenis.on("scroll", (l) => {
-        if (gliding || l.direction !== 1) return;
-        const y = l.scroll;
-        if (y > 1 && y < section.offsetHeight - 4) glide();
-      });
-      onCleanup(off);
-    }
-
-    if (reducedMotion) return; // no auto-advancing for reduced motion
-    const timer = setInterval(() => {
-      if (visible() && !document.hidden) setIndex((i) => (i + 1) % n);
-    }, SLIDE_MS);
-    onCleanup(() => clearInterval(timer));
-  });
-
-  useGsap(
-    () => section,
-    () => {
-      const st = {
-        trigger: section,
-        start: "top top",
-        end: "bottom top",
-        scrub: true,
-      };
-      gsap.to(inner, { yPercent: 38, scale: 1.06, ease: "none", scrollTrigger: st });
-      gsap.to(shade, { opacity: 1, ease: "none", scrollTrigger: st });
-    },
-  );
-
-  return (
-    <section
-      class="reel"
-      ref={section}
-      aria-label="Industrial Ideation project slideshow — click to continue"
-      onClick={glide}
-    >
-      <div class="reel__inner" ref={inner}>
-        <For each={heroSlides}>
-          {(p, i) => {
-            const fullBleed = heroFullBleed.includes(p.slug);
-            return (
-              <div
-                class="reel__slide"
-                classList={{ "is-active": i() === index() }}
-                aria-hidden="true"
-              >
-                <Show
-                  when={!fullBleed}
-                  fallback={
-                    <img
-                      class="reel__full"
-                      srcset={near(i()) ? srcSet(p.cover) : undefined}
-                      sizes="100vw"
-                      src={near(i()) ? asset(p.cover) : undefined}
-                      alt=""
-                      decoding="async"
-                    />
-                  }
-                >
-                  {/* behind: the same picture, enlarged + blurred to fill the screen */}
-                  <img
-                    class="reel__fill"
-                    src={
-                      near(i())
-                        ? asset(p.cover.startsWith("/studio/") ? p.cover.replace(/\.jpg$/, "-1200.jpg") : p.cover)
-                        : undefined
-                    }
-                    alt=""
-                    decoding="async"
-                  />
-                  {/* front: the whole picture, nothing cut off */}
-                  <img
-                    class="reel__img"
-                    style={{ "--ar": p.ar }}
-                    srcset={near(i()) ? srcSet(p.cover) : undefined}
-                    sizes="100vw"
-                    src={near(i()) ? asset(p.cover) : undefined}
-                    alt=""
-                    decoding="async"
-                    fetchpriority={i() === 0 ? "high" : "auto"}
-                  />
-                </Show>
-              </div>
-            );
-          }}
-        </For>
-      </div>
-      <div class="reel__shade" ref={shade} />
-    </section>
-  );
-}
-
 function TitleSection() {
   let root;
   let l1;
@@ -646,7 +510,7 @@ function TitleSection() {
   useGsap(
     () => root,
     () => {
-      // Blur-in as the heading arrives
+      // Blur-in on page load (the heading is the first thing on the page)
       gsap.fromTo(
         [l1, l2],
         { opacity: 0, filter: "blur(22px)", y: 60 },
@@ -655,9 +519,9 @@ function TitleSection() {
           filter: "blur(0px)",
           y: 0,
           duration: 1.4,
+          delay: 0.15,
           ease: "expo.out",
           stagger: 0.12,
-          scrollTrigger: { trigger: root, start: "top 72%" },
         },
       );
       // Words drift apart while scrolling past

@@ -436,22 +436,17 @@ export const categoryShort = (id) =>
 //   packed into two gap-free columns (shorter column's tiles grow to fit)
 //   fixed: true = never stretch this tile (product would get cropped)
 export const featured = [
-  { slug: "boat-design", size: "full" },
+  { slug: "autofade-trimmer", size: "full" },
   { slug: "perfume-bottle", size: "tall" },
   { slug: "heated-hair-brush", size: "wide", fixed: true },
   { slug: "waterproof-trash-can", size: "tall" },
   { slug: "spam-packaging", size: "tall" },
-  { slug: "autofade-trimmer", size: "full" },
+  { slug: "retractable-marker", size: "full" },
   { slug: "water-bottle-sleeves", size: "tall" },
   { slug: "oil-massager", size: "wide" },
   { slug: "smart-infant-chair", size: "wide", fixed: true },
-  { slug: "retractable-marker", size: "full" },
+  { slug: "boat-design", size: "full" },
 ];
-
-// Landing page slideshow — these projects only, in this order
-export const heroSlugs = ["oil-massager", "autofade-trimmer", "golf-putting-tool", "greenhouse"];
-// Slides shown full screen as-is (no blurred sides) — scenes that already fit
-export const heroFullBleed = ["greenhouse"];
 
 export const getProject = (slug) => projects.find((p) => p.slug === slug);
 
