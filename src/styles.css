@@ -1064,7 +1064,315 @@ button {
   color: var(--accent);
 }
 
+/* ── Case studies ───────────────────────────────────────────────────── */
+.case-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--tile-gap);
+  padding: 0 var(--tile-gap);
+}
+.case-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #000;
+  color: #fff;
+  transition: border-radius 0.35s var(--ease-quart);
+}
+.case-card.reveal {
+  transition:
+    opacity 1s var(--ease-out) var(--d, 0ms),
+    transform 1.2s var(--ease-out) var(--d, 0ms),
+    border-radius 0.35s var(--ease-quart);
+}
+.case-card__media {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--plate);
+}
+.case-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s var(--ease-quart);
+}
+.case-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: clamp(20px, 2.2vw, 32px);
+}
+.case-card__num {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.case-card__title {
+  font-size: clamp(22px, 2vw, 30px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+.case-card__sum {
+  flex: 1;
+  font-size: 15px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.65);
+}
+.case-card__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 0.3s;
+}
+.case-card__cta svg {
+  transition: transform 0.45s var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .case-card:hover {
+    border-radius: 25px;
+  }
+  .case-card:hover .case-card__media img {
+    transform: scale(1.03);
+  }
+  .case-card:hover .case-card__cta {
+    color: var(--accent);
+  }
+  .case-card:hover .case-card__cta svg {
+    transform: translateX(4px);
+  }
+}
+
+.cs-band {
+  margin-bottom: clamp(56px, 7vw, 96px);
+}
+.cs-index {
+  padding: clamp(40px, 6vw, 80px) 0 clamp(80px, 10vw, 140px);
+}
+
+/* Case study page */
+.cs-hero {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: clamp(40px, 6vw, 80px) var(--gutter) clamp(32px, 5vw, 56px);
+}
+.cs-hero__num {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.cs-hero__title {
+  max-width: 16ch;
+  margin-top: 16px;
+  font-size: clamp(42px, 7vw, 120px);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+}
+.cs-hero__sum {
+  max-width: 52ch;
+  margin-top: 28px;
+  font-size: clamp(18px, 1.6vw, 22px);
+  line-height: 1.6;
+  color: var(--text-2);
+}
+.cs-cover {
+  padding: 0 var(--tile-gap);
+}
+.cs-cover img {
+  width: 100%;
+  max-height: 88vh;
+  object-fit: cover;
+  border-radius: 10px;
+  background: var(--plate);
+}
+.cs-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: clamp(40px, 5vw, 64px) var(--gutter);
+  border-bottom: 1px solid var(--line);
+}
+.cs-facts dt {
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.cs-facts dd {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.cs-body {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) minmax(0, 2.6fr);
+  gap: clamp(32px, 6vw, 96px);
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: clamp(56px, 8vw, 112px) var(--gutter) 0;
+}
+.cs-toc {
+  position: sticky;
+  top: 100px;
+  align-self: start;
+}
+.cs-toc ol {
+  display: grid;
+  gap: 2px;
+}
+.cs-toc a {
+  display: flex;
+  gap: 14px;
+  padding: 8px 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--muted);
+  transition: color 0.3s;
+}
+.cs-toc a span {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  padding-top: 2px;
+}
+.cs-toc a:hover {
+  color: var(--ink);
+}
+.cs-toc a.is-active {
+  color: var(--ink);
+}
+.cs-toc a.is-active span {
+  color: var(--accent);
+}
+
+.chapter {
+  padding-bottom: clamp(64px, 8vw, 112px);
+  scroll-margin-top: 96px;
+}
+.chapter__num {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+}
+.chapter__title {
+  margin: 12px 0 24px;
+  font-size: clamp(30px, 3.4vw, 52px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+.chapter p {
+  max-width: 64ch;
+  margin-bottom: 1.2em;
+  font-size: clamp(16px, 1.2vw, 18px);
+  line-height: 1.75;
+  color: var(--text-2);
+}
+.chapter__list {
+  display: grid;
+  gap: 10px;
+  max-width: 64ch;
+  margin: 8px 0 28px;
+}
+.chapter__list li {
+  display: flex;
+  gap: 14px;
+  font-size: clamp(16px, 1.2vw, 18px);
+  line-height: 1.6;
+}
+.chapter__list li::before {
+  content: "";
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  margin-top: 0.62em;
+  background: var(--accent);
+}
+.chapter__table {
+  margin: 12px 0 32px;
+  overflow-x: auto;
+}
+.chapter__table table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.chapter__table th {
+  padding: 0 16px 12px 0;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.chapter__table td {
+  padding: 16px 16px 16px 0;
+  border-top: 1px solid var(--line);
+  vertical-align: top;
+}
+.chapter__table td:first-child {
+  width: 40%;
+  color: var(--muted);
+}
+.chapter__table td:last-child {
+  font-weight: 500;
+}
+.chapter__fig {
+  margin-top: 32px;
+}
+.chapter__fig img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  border-radius: 10px;
+  background: var(--plate);
+}
+.chapter__fig figcaption {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.cs-gallery {
+  margin-bottom: 24px;
+}
+
 /* ── Responsive ─────────────────────────────────────────────────────── */
+@media (max-width: 999px) {
+  .case-list {
+    grid-template-columns: 1fr;
+  }
+  .cs-body {
+    /* minmax(0, …) lets wide tables scroll inside their box, not the page */
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cs-toc {
+    display: none;
+  }
+  .cs-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 860px) {
   .case {
     grid-template-columns: 1fr;

@@ -28,6 +28,7 @@ import {
   legacyRedirect,
   projects,
 } from "./data.js";
+import { caseStudies, getCaseStudy } from "./caseStudies.js";
 import "./styles.css";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -259,6 +260,10 @@ const socialLinks = () =>
 function App() {
   const [menuOpen, setMenuOpen] = createSignal(false);
 
+  const caseSlug = createMemo(() => {
+    const m = route().path.match(/^\/case-studies\/([^/]+)$/);
+    return m ? decodeURIComponent(m[1]) : null;
+  });
   const projectSlug = createMemo(() => {
     const m = route().path.match(/^\/portfolio\/([^/]+)$/);
     return m ? decodeURIComponent(m[1]) : null;
@@ -304,6 +309,12 @@ function App() {
         <Match when={projectSlug()} keyed>
           {(slug) => <ProjectPage slug={slug} />}
         </Match>
+        <Match when={route().path === "/case-studies"}>
+          <CaseStudiesPage />
+        </Match>
+        <Match when={caseSlug()} keyed>
+          {(slug) => <CaseStudyPage slug={slug} />}
+        </Match>
         <Match when={route().path === "/approach"}>
           <ApproachPage />
         </Match>
@@ -347,6 +358,7 @@ function Header(props) {
 const menuItems = [
   { href: "/", label: "Home" },
   { href: "/portfolio", label: "Portfolio" },
+  { href: "/case-studies", label: "Case Studies" },
   { href: "/approach", label: "Our Approach" },
 ];
 
@@ -731,6 +743,21 @@ function PortfolioPage() {
   return (
     <main class="page route portfolio">
       <h1 class="sr-only">Portfolio</h1>
+      <section class="cs-band" aria-labelledby="cs-band-title">
+        <div class="work__bar">
+          <h2 class="work__title" id="cs-band-title">
+            Case Studies
+          </h2>
+          <a href="/case-studies" class="work__all" onClick={onLinkClick}>
+            All case studies <span class="work__count">{caseStudies.length}</span>
+            <Icon name="arrow-right" size={14} />
+          </a>
+        </div>
+        <CaseStudyList />
+      </section>
+      <div class="work__bar">
+        <h2 class="work__title">All projects</h2>
+      </div>
       <div class="controls">
         <div class="seg" role="tablist" aria-label="Filter projects">
           <For each={tabs}>
@@ -944,6 +971,222 @@ function Lightbox(props) {
       </div>
       </Portal>
     </Show>
+  );
+}
+
+// ── Case studies ──────────────────────────────────────────────────────
+const pad2 = (n) => String(n).padStart(2, "0");
+
+function CaseCard(props) {
+  const c = props.study;
+  return (
+    <a
+      href={`/case-studies/${c.slug}`}
+      class="case-card"
+      onClick={onLinkClick}
+      use:reveal={props.delay ?? 0}
+    >
+      <div class="case-card__media">
+        <img
+          srcset={srcSet(c.cover)}
+          sizes="(max-width: 999px) 100vw, 33vw"
+          src={asset(c.cover)}
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+      <div class="case-card__body">
+        <span class="case-card__num">Case study {c.number}</span>
+        <h3 class="case-card__title">{c.title}</h3>
+        <p class="case-card__sum">{c.summary}</p>
+        <span class="case-card__cta">
+          Read the case study <Icon name="arrow-right" size={14} />
+        </span>
+      </div>
+    </a>
+  );
+}
+
+function CaseStudyList() {
+  return (
+    <div class="case-list">
+      <For each={caseStudies}>{(c, i) => <CaseCard study={c} delay={i() * 90} />}</For>
+    </div>
+  );
+}
+
+function CaseStudiesPage() {
+  usePageTitle("Case Studies");
+  return (
+    <main class="page route">
+      <section class="page-head">
+        <h1 class="h1" use:reveal>
+          Case Studies
+        </h1>
+        <p class="lede" use:reveal={80}>
+          Three projects told end to end — from the first client meeting and
+          sketches, through 3D-printed prototypes and sourced components, to
+          parts designed for injection moulding.
+        </p>
+      </section>
+      <section class="cs-index">
+        <CaseStudyList />
+      </section>
+    </main>
+  );
+}
+
+function CaseStudyPage(props) {
+  const c = getCaseStudy(props.slug);
+  usePageTitle(c ? `${c.title} — Case Study` : "Not found");
+  if (!c) return <NotFound />;
+
+  const next = caseStudies[(caseStudies.indexOf(c) + 1) % caseStudies.length];
+  const [active, setActive] = createSignal(c.chapters[0].id);
+  let body;
+
+  // highlight the chapter currently being read
+  onMount(() => {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setActive(e.target.dataset.id);
+      },
+      { rootMargin: "-30% 0px -60% 0px" },
+    );
+    body.querySelectorAll(".chapter").forEach((el) => io.observe(el));
+    onCleanup(() => io.disconnect());
+  });
+
+  const jump = (e, id) => {
+    e.preventDefault();
+    const el = document.getElementById(`ch-${id}`);
+    if (!el) return;
+    if (lenis) lenis.scrollTo(el, { offset: -96 });
+    else el.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
+  };
+
+  return (
+    <main class="page route cs">
+      <header class="cs-hero">
+        <a href="/case-studies" class="back" onClick={onLinkClick} use:reveal>
+          <Icon name="arrow-left" size={16} /> Case studies
+        </a>
+        <p class="cs-hero__num" use:reveal={40}>
+          Case study {c.number}
+        </p>
+        <h1 class="cs-hero__title" use:reveal={80}>
+          {c.title}
+        </h1>
+        <p class="cs-hero__sum" use:reveal={120}>
+          {c.summary}
+        </p>
+      </header>
+
+      <figure class="cs-cover" use:reveal>
+        <img srcset={srcSet(c.cover)} sizes="100vw" src={asset(c.cover)} alt={c.title} decoding="async" />
+      </figure>
+
+      <dl class="cs-facts">
+        <For each={c.facts}>
+          {([k, v], i) => (
+            <div class="cs-facts__item" use:reveal={i() * 60}>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          )}
+        </For>
+      </dl>
+
+      <div class="cs-body" ref={body}>
+        <nav class="cs-toc" aria-label="Case study chapters">
+          <ol>
+            <For each={c.chapters}>
+              {(ch, i) => (
+                <li>
+                  <a
+                    href={`#ch-${ch.id}`}
+                    classList={{ "is-active": active() === ch.id }}
+                    onClick={(e) => jump(e, ch.id)}
+                  >
+                    <span>{pad2(i() + 1)}</span>
+                    {ch.title}
+                  </a>
+                </li>
+              )}
+            </For>
+          </ol>
+        </nav>
+
+        <div class="cs-chapters">
+          <For each={c.chapters}>
+            {(ch, i) => (
+              <section class="chapter" id={`ch-${ch.id}`} data-id={ch.id}>
+                <span class="chapter__num" use:reveal>
+                  {pad2(i() + 1)}
+                </span>
+                <h2 class="chapter__title" use:reveal={40}>
+                  {ch.title}
+                </h2>
+                <For each={ch.body}>{(t) => <p use:reveal>{t}</p>}</For>
+                <Show when={ch.list}>
+                  <ul class="chapter__list" use:reveal>
+                    <For each={ch.list}>{(li) => <li>{li}</li>}</For>
+                  </ul>
+                </Show>
+                <Show when={ch.after}>
+                  <For each={ch.after}>{(t) => <p use:reveal>{t}</p>}</For>
+                </Show>
+                <Show when={ch.table}>
+                  <div class="chapter__table" use:reveal>
+                    <table>
+                      <thead>
+                        <tr>
+                          <For each={ch.table.head}>{(h) => <th scope="col">{h}</th>}</For>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <For each={ch.table.rows}>
+                          {(row) => (
+                            <tr>
+                              <For each={row}>{(cell) => <td>{cell}</td>}</For>
+                            </tr>
+                          )}
+                        </For>
+                      </tbody>
+                    </table>
+                  </div>
+                </Show>
+                <Show when={ch.image}>
+                  <figure class="chapter__fig" use:reveal>
+                    <img
+                      style={{ "aspect-ratio": ch.image.ar }}
+                      srcset={srcSet(ch.image.src)}
+                      sizes="(max-width: 999px) 100vw, 60vw"
+                      src={asset(ch.image.src)}
+                      alt={ch.image.caption}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <figcaption>{ch.image.caption}</figcaption>
+                  </figure>
+                </Show>
+              </section>
+            )}
+          </For>
+          <a href={`/portfolio/${c.project}`} class="link-under cs-gallery" onClick={onLinkClick}>
+            View the project gallery <Icon name="arrow-right" size={16} />
+          </a>
+        </div>
+      </div>
+
+      <a href={`/case-studies/${next.slug}`} class="next" onClick={onLinkClick}>
+        <span class="next__label">Next case study</span>
+        <span class="next__title">
+          {next.title} <Icon name="arrow-right" size={28} />
+        </span>
+      </a>
+    </main>
   );
 }
 
