@@ -159,7 +159,8 @@ button {
   align-items: center;
   justify-content: space-between;
   padding: 18px var(--gutter);
-  color: var(--accent); /* orange reads on both the white page and dark images */
+  color: #fff;
+  mix-blend-mode: difference; /* white over dark areas, black over the page */
   pointer-events: none;
 }
 .site-header > * {
