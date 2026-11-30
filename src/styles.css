@@ -17,6 +17,7 @@
   --gutter: clamp(16px, 3.2vw, 48px);
   --max: 1440px;
   --tile-gap: 10px;
+  --grid-max: 1340px; /* keeps work tiles from getting huge on wide screens */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-quart: cubic-bezier(0.76, 0, 0.24, 1);
 }
@@ -297,10 +298,14 @@ button {
   inset: 0;
   will-change: transform;
 }
-/* Slideshow: crossfade + slow push-in on the active image */
+/* Slideshow: each image shown whole, centred on the black stage,
+   crossfading with a gentle settle */
 .reel__slide {
   position: absolute;
   inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 88px var(--gutter) 120px;
   opacity: 0;
   transition: opacity 0.7s var(--ease-quart);
 }
@@ -309,14 +314,16 @@ button {
 }
 .reel__slide img {
   display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform: scale(1.06);
-  transition: transform 2.8s linear;
-}
-.reel__slide img.is-contain {
+  width: auto;
+  height: auto;
+  /* fit between the header and the bottom labels, whole image visible */
+  max-width: min(100%, 1500px);
+  max-height: calc(100vh - 208px);
+  max-height: calc(100svh - 208px);
   object-fit: contain;
+  border-radius: 10px;
+  transform: scale(1.03);
+  transition: transform 2.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .reel__slide.is-active img {
   transform: scale(1);
@@ -500,7 +507,13 @@ button {
   display: flex;
   flex-direction: column;
   gap: var(--tile-gap);
+  max-width: var(--grid-max);
+  margin: 0 auto;
   padding: 0 var(--tile-gap);
+}
+.work__bar {
+  max-width: var(--grid-max);
+  margin: 0 auto;
 }
 
 /* Gap-free masonry: columns stretch to equal height, tiles in shorter
@@ -517,24 +530,13 @@ button {
   gap: var(--tile-gap);
 }
 .masonry__col > .tile {
-  flex: 1 1 auto;
+  flex: 0 0 auto;
 }
-.masonry__col > .tile.is-fixed {
-  flex-grow: 0;
+.masonry__col > .tile.is-stretch,
+.masonry__col > .tile.is-crop-grow {
+  flex-grow: 1;
 }
 
-.ar-full {
-  --ar: 16 / 9;
-}
-.ar-tall {
-  --ar: 4 / 5;
-}
-.ar-wide {
-  --ar: 3 / 2;
-}
-.ar-square {
-  --ar: 1 / 1;
-}
 
 .tile {
   position: relative;

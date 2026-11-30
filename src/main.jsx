@@ -23,6 +23,7 @@ import {
   contact,
   contextImages,
   featured,
+  heroSlugs,
   getProject,
   isVideo,
   legacyRedirect,
@@ -463,10 +464,9 @@ function Home() {
     if (f.size === "full") {
       blocks.push({ full: project });
     } else {
-      const item = { project, shape: f.size, ar: SHAPE_AR[f.size], fixed: !!f.fixed };
       const last = blocks[blocks.length - 1];
-      if (last?.halves) last.halves.push(item);
-      else blocks.push({ halves: [item] });
+      if (last?.halves) last.halves.push(project);
+      else blocks.push({ halves: [project] });
     }
   }
   return (
@@ -486,7 +486,7 @@ function Home() {
             <For each={blocks}>
               {(block, b) =>
                 block.full ? (
-                  <Tile project={block.full} class="ar-full" eager={b() === 0} sizes="100vw" />
+                  <Tile project={block.full} eager={b() === 0} sizes="(max-width: 1340px) 100vw, 1320px" />
                 ) : (
                   <Masonry
                     cols={twoCols() ? 2 : 1}
@@ -506,11 +506,8 @@ function Home() {
 
 // ── Hero slideshow: every project thumbnail, one after another ──────
 const SLIDE_MS = 2000;
-// Featured projects first (in their home-page order), then the rest
-const heroSlides = [
-  ...featured.map((f) => getProject(f.slug)).filter(Boolean),
-  ...projects.filter((p) => !featured.some((f) => f.slug === p.slug)),
-];
+// The projects chosen for the landing page (heroSlugs in data.js)
+const heroSlides = heroSlugs.map(getProject).filter(Boolean);
 
 function Reel() {
   let section;
@@ -568,14 +565,12 @@ function Reel() {
             <div
               class="reel__slide"
               classList={{ "is-active": i() === index() }}
-              style={p.plate ? { "background-color": p.plate } : undefined}
               aria-hidden="true"
             >
               <img
                 srcset={near(i()) ? srcSet(p.cover) : undefined}
-                sizes="100vw"
+                sizes="(max-width: 799px) 100vw, 86vw"
                 src={near(i()) ? asset(p.cover) : undefined}
-                classList={{ "is-contain": p.fit === "contain" }}
                 alt=""
                 decoding="async"
                 fetchpriority={i() === 0 ? "high" : "auto"}
@@ -697,19 +692,32 @@ function useMedia(query) {
   return matches;
 }
 
-const SHAPE_AR = { tall: 0.8, square: 1, wide: 1.5 };
+// Tile proportions follow each image's real shape (clamped a little so very
+// wide or tall images still sit well in a column).
+const tileAR = (p) => Math.min(2, Math.max(0.66, p.ar ?? 1));
 
-// Items go into the currently shortest column (by aspect-ratio height),
-// so columns stay balanced. Columns stretch to equal height in CSS and the
-// non-fixed tiles of shorter columns grow slightly — no white gaps.
+// Items go into the currently shortest column, so columns stay balanced.
+// Columns stretch to equal height in CSS; to close the leftover space, tiles
+// with an even studio backdrop ("plate") grow — adding backdrop around the
+// product, never zooming in. A column with none of those lets its last tile
+// grow instead (a small crop) so there are still no white gaps.
 function Masonry(props) {
   const columns = createMemo(() => {
     const cols = Array.from({ length: props.cols }, () => ({ h: 0, items: [] }));
-    props.items.forEach((item, i) => {
+    const place = (item) => {
       const target = cols.reduce((a, b) => (b.h < a.h - 1e-6 ? b : a));
-      target.items.push({ ...item, i });
-      target.h += 1 / item.ar;
-    });
+      target.items.push(item);
+      target.h += 1 / tileAR(item.project);
+    };
+    const all = props.items.map((project, i) => ({ project, i, stretch: !!project.plate }));
+    // photo tiles first, then the stretchable ones top up the shortest
+    // columns — so (almost) every column has one to absorb the slack
+    all.filter((it) => !it.stretch).forEach(place);
+    all.filter((it) => it.stretch).forEach(place);
+    for (const col of cols) {
+      col.items.sort((a, b) => a.i - b.i); // keep reading order within a column
+      if (col.items.length && !col.items.some((it) => it.stretch)) col.items.at(-1).cropGrow = true;
+    }
     return cols;
   });
   return (
@@ -721,7 +729,7 @@ function Masonry(props) {
               {(item, r) => (
                 <Tile
                   project={item.project}
-                  class={`ar-${item.shape}${item.fixed ? " is-fixed" : ""}`}
+                  class={item.stretch ? "is-stretch" : item.cropGrow ? "is-crop-grow" : ""}
                   eager={item.i < (props.eagerCount ?? 0)}
                   delay={c() * 70 + r() * 20}
                   sizes={props.sizes}
@@ -751,6 +759,7 @@ function Tile(props) {
       class="tile"
       // classList (not class) so the reveal directive's classes survive
       classList={{ [props.class ?? ""]: !!props.class, "tile--dark": p.tone === "dark" }}
+      style={{ "--ar": tileAR(p) }}
       onClick={onLinkClick}
       onMouseEnter={measure}
       use:reveal={props.delay ?? 0}
@@ -876,12 +885,7 @@ function PortfolioPage() {
         <div class="all-grid">
           <Masonry
             cols={cols()}
-            items={items().map((p) => ({
-              project: p,
-              shape: p.shape,
-              ar: SHAPE_AR[p.shape],
-              fixed: p.shape === "wide", // wide shots crop badly when stretched
-            }))}
+            items={items()}
             eagerCount={4}
             sizes="(max-width: 520px) 100vw, (max-width: 799px) 50vw, (max-width: 1100px) 33vw, 25vw"
           />

@@ -33,9 +33,6 @@ export const projects = [
     description:
       "An exceptional leisure boat featuring a closed deck design, prioritising both aerodynamics and passenger comfort. Model V2-Upgrade 1 showcases refined hull lines and a modern aesthetic suited for luxury cruising.",
     cover: boat(1),
-    // very wide render: show it whole on its own grey instead of cropping
-    fit: "contain",
-    plate: "#acacac",
     media: [
       boat(1), boat("2-B"), boat(3), boat(4), boat(5), boat(7), boat(8),
       boat(9), boat(10), boat(11), boat(12), boat(13), boat(14),
@@ -398,9 +395,35 @@ const tiles = {
   "laser-cutting-sheet-metal": ["dark", "tall", "Manufacturing · Laser Cutting"],
   "wooden-powerbank": ["dark", "tall", "Manufacturing · Enclosure"],
 };
+// Real proportions of each cover (width / height). Tiles use these so the
+// whole image shows instead of a zoomed-in crop. "plate" = the image's own
+// even studio background: those tiles may grow to close gaps in the grid,
+// adding backdrop around the product (object-fit: contain) — never cropping.
+const covers = {
+  "boat-design": [2.12, "#acacac"],
+  "spam-packaging": [0.75],
+  greenhouse: [1.79],
+  "autofade-trimmer": [1.78],
+  "perfume-bottle": [0.8, "#dad9d7"],
+  "heated-hair-brush": [1.5, "#dad9d7"],
+  "waterproof-trash-can": [0.8, "#dad9d7"],
+  "oil-massager": [1.3, "#757575"],
+  "smart-infant-chair": [1.77],
+  "golf-putting-tool": [2.25],
+  "window-clamp-arcaswiss": [0.67],
+  "miswak-holder": [0.9],
+  "water-bottle-sleeves": [0.8, "#d9d9d7"],
+  "retractable-marker": [1.78],
+  "water-flosser-mold": [1.37, "#ffffff"],
+  "injection-molding-paintbrush": [1.78],
+  "laser-cutting-sheet-metal": [0.67],
+  "wooden-powerbank": [0.67],
+};
+
 for (const p of projects) {
   const [tone, shape, discipline] = tiles[p.slug] ?? ["light", "square", categoryLabel(p.category)];
-  Object.assign(p, { tone, shape, discipline });
+  const [ar = 1, plate] = covers[p.slug] ?? [];
+  Object.assign(p, { tone, shape, discipline, ar, plate: plate ?? p.plate, fit: plate ? "contain" : p.fit });
 }
 
 // Short label shown first in each tile's tag, e.g. "Prototype · Perfume Bottle"
@@ -416,14 +439,17 @@ export const featured = [
   { slug: "boat-design", size: "full" },
   { slug: "perfume-bottle", size: "tall" },
   { slug: "heated-hair-brush", size: "wide", fixed: true },
-  { slug: "spam-packaging", size: "tall" },
   { slug: "waterproof-trash-can", size: "tall" },
+  { slug: "spam-packaging", size: "tall" },
   { slug: "autofade-trimmer", size: "full" },
   { slug: "water-bottle-sleeves", size: "tall" },
   { slug: "oil-massager", size: "wide" },
   { slug: "smart-infant-chair", size: "wide", fixed: true },
   { slug: "retractable-marker", size: "full" },
 ];
+
+// Landing page slideshow — these projects only, in this order
+export const heroSlugs = ["oil-massager", "autofade-trimmer", "golf-putting-tool", "greenhouse"];
 
 export const getProject = (slug) => projects.find((p) => p.slug === slug);
 
