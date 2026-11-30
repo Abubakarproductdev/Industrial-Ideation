@@ -609,7 +609,7 @@ function TitleSection() {
             Industrial
           </span>
           <span class="title__line" ref={l2}>
-            Ideation
+            <span class="title__mark">Idea</span>tion
           </span>
         </h1>
         <p class="title__lede">

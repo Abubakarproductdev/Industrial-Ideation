@@ -312,6 +312,20 @@ button {
   display: block;
   will-change: transform, filter;
 }
+/* "IDEA" in an orange block. line-height equals Inter's cap height, so the
+   box hugs the capitals; the padding then sets an even margin, with extra
+   on the right to cancel the heading's negative tracking so the A's right
+   leg stays inside the box. */
+.title__mark {
+  display: inline-block;
+  /* top / right / bottom / left, tuned so the ink of IDEA sits an even
+     ~0.075em from every edge (the I has a wide side bearing) */
+  padding: 0.079em 0.104em 0.071em 0.02em;
+  margin-right: 0.04em;
+  line-height: 0.727;
+  background: var(--accent);
+  color: #fff;
+}
 .title__inner {
   display: flex;
   flex-direction: column;
