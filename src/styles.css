@@ -313,6 +313,55 @@ button {
   display: block;
   will-change: transform, filter;
 }
+.title__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.title__lede {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: clamp(26px, 3vw, 44px) 0 0;
+  color: var(--accent);
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(10px, 0.78vw, 12px);
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-align: center;
+}
+.title__rule {
+  display: block;
+  width: 44px;
+  height: 1px;
+  margin-bottom: 6px;
+  background: currentColor;
+  transform-origin: center;
+}
+.title__tag {
+  opacity: 0;
+  white-space: nowrap;
+}
+.title__steps {
+  color: color-mix(in srgb, var(--accent) 72%, transparent);
+}
+.title__steps > span {
+  display: inline-block;
+}
+.title__steps {
+  text-wrap: balance;
+}
+.title__steps > span {
+  white-space: nowrap;
+}
+.title__steps > span:not(:last-child)::after {
+  content: "/";
+  margin-left: 0.9em;
+  opacity: 0.55;
+}
 
 /* ── Sections ───────────────────────────────────────────────────────── */
 .section {

@@ -518,6 +518,9 @@ function TitleSection() {
   let root;
   let l1;
   let l2;
+  let rule;
+  let tag;
+  let steps;
 
   useGsap(
     () => root,
@@ -536,6 +539,51 @@ function TitleSection() {
           stagger: 0.12,
         },
       );
+
+      // Tagline: a hairline draws out, the first line decodes, then the
+      // process steps blur in one after another. It stays put afterwards.
+      const finalText = tag.textContent;
+      const glyphs = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/&#+";
+      const decode = { p: 0 };
+      const tl = gsap.timeline({ delay: 0.7 });
+      tl.fromTo(rule, { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "expo.inOut" })
+        .set(tag, { opacity: 1 }, "-=0.35")
+        .to(
+          decode,
+          {
+            p: 1,
+            duration: 1.1,
+            ease: "power2.out",
+            onUpdate() {
+              const shown = Math.floor(decode.p * finalText.length);
+              let out = finalText.slice(0, shown);
+              for (let i = shown; i < finalText.length; i++) {
+                const c = finalText[i];
+                out += c === " " ? " " : glyphs[(Math.random() * glyphs.length) | 0];
+              }
+              tag.textContent = out;
+            },
+            onComplete() {
+              tag.textContent = finalText;
+            },
+          },
+          "<",
+        )
+        .fromTo(
+          steps.children,
+          { opacity: 0, filter: "blur(8px)", y: 10 },
+          {
+            opacity: 1,
+            filter: "blur(0px)",
+            y: 0,
+            duration: 0.9,
+            ease: "expo.out",
+            stagger: 0.09,
+            clearProps: "filter",
+          },
+          "-=0.55",
+        );
+
       // Words drift apart while scrolling past
       const st = { trigger: root, start: "top top", end: "bottom top", scrub: 0.6 };
       gsap.to(l1, { xPercent: -26, yPercent: -40, ease: "none", scrollTrigger: st });
@@ -545,14 +593,26 @@ function TitleSection() {
 
   return (
     <section class="title" ref={root}>
-      <h1 class="title__h">
-        <span class="title__line" ref={l1}>
-          Industrial
-        </span>
-        <span class="title__line" ref={l2}>
-          Ideation
-        </span>
-      </h1>
+      <div class="title__inner">
+        <h1 class="title__h">
+          <span class="title__line" ref={l1}>
+            Industrial
+          </span>
+          <span class="title__line" ref={l2}>
+            Ideation
+          </span>
+        </h1>
+        <p class="title__lede">
+          <span class="title__rule" ref={rule} aria-hidden="true" />
+          <span class="title__tag" ref={tag}>
+            Consumer product design &amp; engineering
+          </span>
+          <span class="title__steps" ref={steps}>
+            <span>Sketch</span> <span>3D print</span> <span>Prototype</span>{" "}
+            <span>DFM</span> <span>Injection moulding</span>
+          </span>
+        </p>
+      </div>
     </section>
   );
 }
