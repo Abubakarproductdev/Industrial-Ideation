@@ -108,22 +108,6 @@ export const projects = [
     ],
   },
   {
-    slug: "perfume-bottle",
-    title: "Perfume Bottle",
-    category: "prototype",
-    tag: "product",
-    description:
-      "An elegant perfume bottle that emphasises minimalist luxury — clear amber glass and restrained metallic accents for a timeless presentation.",
-    cover: "/studio/perfume-1.jpg",
-    media: ["/studio/perfume-1.jpg", "/studio/perfume-2.jpg", "/studio/perfume-3.jpg"],
-    caseStudy: [
-      { title: "Goal", content: "Create a perfume bottle presentation that feels minimal, premium and shelf-ready." },
-      { title: "Design Direction", list: ["Clear glass massing for luxury cues", "Simple cap and shoulder proportions", "Visuals focused on material and silhouette"] },
-      { title: "Confidential Scope", content: "Brand strategy, packaging dimensions and supplier details are private." },
-      { title: "Outcome", content: "A refined fragrance bottle concept with restrained styling and premium material emphasis." },
-    ],
-  },
-  {
     slug: "heated-hair-brush",
     title: "Premium Heated Boar Bristle Hair Brush",
     category: "prototype",
@@ -370,6 +354,22 @@ export const projects = [
       { title: "Outcome", content: "A refined enclosure focused on simplicity, tactility and efficient production." },
     ],
   },
+  {
+    slug: "perfume-bottle",
+    title: "Perfume Bottle",
+    category: "prototype",
+    tag: "product",
+    description:
+      "An elegant perfume bottle that emphasises minimalist luxury — clear amber glass and restrained metallic accents for a timeless presentation.",
+    cover: "/studio/perfume-1.jpg",
+    media: ["/studio/perfume-1.jpg", "/studio/perfume-2.jpg", "/studio/perfume-3.jpg"],
+    caseStudy: [
+      { title: "Goal", content: "Create a perfume bottle presentation that feels minimal, premium and shelf-ready." },
+      { title: "Design Direction", list: ["Clear glass massing for luxury cues", "Simple cap and shoulder proportions", "Visuals focused on material and silhouette"] },
+      { title: "Confidential Scope", content: "Brand strategy, packaging dimensions and supplier details are private." },
+      { title: "Outcome", content: "A refined fragrance bottle concept with restrained styling and premium material emphasis." },
+    ],
+  },
 ];
 
 // ── Tile settings for the work grids ──────────────────────────────────
@@ -438,14 +438,14 @@ export const categoryShort = (id) =>
 //   fixed: true = never stretch this tile (product would get cropped)
 export const featured = [
   { slug: "autofade-trimmer", size: "full" },
-  { slug: "perfume-bottle", size: "tall" },
   { slug: "heated-hair-brush", size: "wide", fixed: true },
   { slug: "waterproof-trash-can", size: "tall" },
   { slug: "spam-packaging", size: "tall" },
   { slug: "retractable-marker", size: "full" },
-  { slug: "water-bottle-sleeves", size: "tall" },
-  { slug: "oil-massager", size: "wide" },
   { slug: "smart-infant-chair", size: "wide", fixed: true },
+  { slug: "oil-massager", size: "wide" },
+  { slug: "water-bottle-sleeves", size: "tall" },
+  { slug: "perfume-bottle", size: "tall" },
   { slug: "boat-design", size: "full" },
 ];
 
