@@ -813,18 +813,6 @@ function PortfolioPage() {
   return (
     <main class="page route portfolio">
       <h1 class="sr-only">Portfolio</h1>
-      <section class="cs-band" aria-labelledby="cs-band-title">
-        <div class="work__bar">
-          <h2 class="work__title" id="cs-band-title">
-            Case Studies
-          </h2>
-          <a href="/case-studies" class="work__all" onClick={onLinkClick}>
-            All case studies <span class="work__count">{caseStudies.length}</span>
-            <Icon name="arrow-right" size={14} />
-          </a>
-        </div>
-        <CaseStudyList />
-      </section>
       <div class="work__bar">
         <h2 class="work__title">All projects</h2>
       </div>

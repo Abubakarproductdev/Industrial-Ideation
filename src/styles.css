@@ -1221,9 +1221,6 @@ button {
   }
 }
 
-.cs-band {
-  margin-bottom: clamp(56px, 7vw, 96px);
-}
 .cs-index {
   padding: clamp(40px, 6vw, 80px) 0 clamp(80px, 10vw, 140px);
 }

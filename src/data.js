@@ -438,6 +438,7 @@ export const categoryShort = (id) =>
 //   fixed: true = never stretch this tile (product would get cropped)
 export const featured = [
   { slug: "autofade-trimmer", size: "full" },
+  { slug: "golf-putting-tool", size: "full" },
   { slug: "heated-hair-brush", size: "wide", fixed: true },
   { slug: "waterproof-trash-can", size: "tall" },
   { slug: "spam-packaging", size: "tall" },
