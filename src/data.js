@@ -435,16 +435,16 @@ export const categoryShort = (id) =>
 //   full = one 16:9 tile across the page
 //   tall (4:5) / wide (3:2) = half-width tiles; consecutive half tiles are
 //   packed into two gap-free columns (shorter column's tiles grow to fit)
-//   fixed: true = never stretch this tile (product would get cropped)
+//   fixed: true = never crop-grow this tile; its column may end with a gap
 export const featured = [
   { slug: "autofade-trimmer", size: "full" },
-  { slug: "golf-putting-tool", size: "full" },
   { slug: "heated-hair-brush", size: "wide", fixed: true },
   { slug: "waterproof-trash-can", size: "tall" },
   { slug: "spam-packaging", size: "tall" },
   { slug: "retractable-marker", size: "full" },
   { slug: "smart-infant-chair", size: "wide", fixed: true },
   { slug: "oil-massager", size: "wide" },
+  { slug: "golf-putting-tool", size: "full" },
   { slug: "water-bottle-sleeves", size: "tall" },
   { slug: "perfume-bottle", size: "tall" },
   { slug: "boat-design", size: "full" },

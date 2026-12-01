@@ -469,6 +469,7 @@ function Home() {
   const twoCols = useMedia("(min-width: 800px)");
   // Group the featured list into full-width tiles and runs of half tiles
   const blocks = [];
+  const fixedSlugs = new Set();
   for (const f of featured) {
     const project = getProject(f.slug);
     if (!project) continue;
@@ -476,6 +477,7 @@ function Home() {
       blocks.push({ full: project });
     } else {
       const last = blocks[blocks.length - 1];
+      if (f.fixed) fixedSlugs.add(f.slug);
       if (last?.halves) last.halves.push(project);
       else blocks.push({ halves: [project] });
     }
@@ -501,6 +503,7 @@ function Home() {
                   <Masonry
                     cols={twoCols() ? 2 : 1}
                     items={block.halves}
+                    fixed={fixedSlugs}
                     sizes="(max-width: 799px) 100vw, 50vw"
                   />
                 )
@@ -691,7 +694,10 @@ function Masonry(props) {
     all.filter((it) => it.stretch).forEach(place);
     for (const col of cols) {
       col.items.sort((a, b) => a.i - b.i); // keep reading order within a column
-      if (col.items.length && !col.items.some((it) => it.stretch)) col.items.at(-1).cropGrow = true;
+      // a "fixed" tile is never cropped; its column just ends with a gap
+      const last = col.items.at(-1);
+      if (last && !col.items.some((it) => it.stretch) && !props.fixed?.has(last.project.slug))
+        last.cropGrow = true;
     }
     return cols;
   });
