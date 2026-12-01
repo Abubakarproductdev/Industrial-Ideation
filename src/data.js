@@ -345,8 +345,13 @@ export const projects = [
     tag: "electronics",
     description:
       "An eco-friendly powerbank with a wooden housing that reduces manufacturing cost while keeping a premium feel.",
-    cover: "/4.jpg",
-    media: ["/4.jpg"],
+    cover: "/Wooden Power Bank/1.jpg",
+    media: [
+      "/Wooden Power Bank/1.jpg",
+      "/Wooden Power Bank/2.jpg",
+      "/Wooden Power Bank/3.jpg",
+      "/Wooden Power Bank/Video 2.mp4",
+    ],
     caseStudy: [
       { title: "Project Goal", content: "A cost-conscious powerbank enclosure with a warm wooden exterior and simplified construction." },
       { title: "Design Approach", list: ["Minimal external form for a premium feel", "Material choice to reduce production cost", "Compact shell planned around internal electronics"] },
@@ -394,7 +399,7 @@ const tiles = {
   "water-flosser-mold": ["light", "square", "Manufacturing · Mould Design"],
   "injection-molding-paintbrush": ["light", "wide", "Manufacturing · Injection Moulding"],
   "laser-cutting-sheet-metal": ["dark", "tall", "Manufacturing · Laser Cutting"],
-  "wooden-powerbank": ["dark", "tall", "Manufacturing · Enclosure"],
+  "wooden-powerbank": ["light", "square", "Manufacturing · Enclosure"],
 };
 // Real proportions of each cover (width / height). Tiles use these so the
 // whole image shows instead of a zoomed-in crop. "plate" = the image's own
@@ -418,7 +423,7 @@ const covers = {
   "water-flosser-mold": [1.37, "#ffffff"],
   "injection-molding-paintbrush": [1.78],
   "laser-cutting-sheet-metal": [0.67],
-  "wooden-powerbank": [0.67],
+  "wooden-powerbank": [1],
 };
 
 for (const p of projects) {
