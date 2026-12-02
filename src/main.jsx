@@ -32,6 +32,7 @@ import {
   services,
 } from "./data.js";
 import { caseStudies, getCaseStudy } from "./caseStudies.js";
+import { BRAND, NOT_FOUND, SITE, abs, getSeo } from "./seo.js";
 import "./styles.css";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -273,6 +274,49 @@ const socialLinks = () =>
     contact.linkedin && { name: "linkedin", label: "LinkedIn", href: contact.linkedin },
   ].filter(Boolean);
 
+// ── <head> per page ───────────────────────────────────────────────────
+// The built site already ships one HTML file per page with these tags
+// (tools/prerender.mjs); this keeps them right while people navigate.
+function setHead(selector, make, attr, value) {
+  let el = document.head.querySelector(selector);
+  if (!el) {
+    el = make();
+    document.head.appendChild(el);
+  }
+  el.setAttribute(attr, value);
+}
+const metaTag = (key, name) => () => {
+  const m = document.createElement("meta");
+  m.setAttribute(key, name);
+  return m;
+};
+function applySeo(path) {
+  const seo = getSeo(path);
+  const title = seo?.title ?? NOT_FOUND.title;
+  const description = seo?.description ?? NOT_FOUND.description;
+  const url = SITE + path;
+  document.title = title;
+  setHead('meta[name="description"]', metaTag("name", "description"), "content", description);
+  setHead('meta[name="robots"]', metaTag("name", "robots"), "content", seo ? "index, follow, max-image-preview:large" : "noindex");
+  setHead('link[rel="canonical"]', () => Object.assign(document.createElement("link"), { rel: "canonical" }), "href", url);
+  for (const [k, v] of [
+    ["og:title", title],
+    ["og:description", description],
+    ["og:url", url],
+    ["og:image", abs(seo?.image ?? "/og.jpg")],
+    ["og:site_name", BRAND],
+  ])
+    setHead(`meta[property="${k}"]`, metaTag("property", k), "content", v);
+  let ld = document.head.querySelector('script[type="application/ld+json"]');
+  if (seo) {
+    if (!ld) {
+      ld = Object.assign(document.createElement("script"), { type: "application/ld+json" });
+      document.head.appendChild(ld);
+    }
+    ld.textContent = JSON.stringify(seo.jsonLd);
+  } else ld?.remove();
+}
+
 // ── App shell ─────────────────────────────────────────────────────────
 function App() {
   const [menuOpen, setMenuOpen] = createSignal(false);
@@ -309,6 +353,8 @@ function App() {
       { defer: true },
     ),
   );
+
+  createEffect(() => applySeo(route().path));
 
   window.addEventListener("load", () => ScrollTrigger.refresh());
 
@@ -347,14 +393,6 @@ function App() {
   );
 }
 
-function usePageTitle(title) {
-  createEffect(() => {
-    const t = typeof title === "function" ? title() : title;
-    document.title = t ? `${t} — Dfabrio Studio` : "Dfabrio Studio — Industrial Design & Engineering";
-    // Keep the canonical URL in step with the page so search engines index each route
-    document.querySelector('link[rel="canonical"]')?.setAttribute("href", `https://dfabrio.com${route().path}`);
-  });
-}
 
 // ── Header + menu ─────────────────────────────────────────────────────
 function Header(props) {
@@ -490,7 +528,6 @@ function Menu(props) {
 
 // ── Home ──────────────────────────────────────────────────────────────
 function Home() {
-  usePageTitle(null);
   const twoCols = useMedia("(min-width: 800px)");
   // Group the featured list into full-width tiles and runs of half tiles
   const blocks = [];
@@ -638,7 +675,7 @@ function TitleSection() {
         <h1 class="title__h">
           <span class="title__line" ref={l1}>
             D<span class="title__mark">Fab</span>rio
-          </span>
+          </span>{" "}
           <span class="title__line" ref={l2}>
             Studio
           </span>
@@ -765,7 +802,6 @@ function ContactCta() {
 }
 
 function ContactPage() {
-  usePageTitle("Contact");
   return (
     <main class="page route contact">
       <section class="page-head">
@@ -900,6 +936,7 @@ function Tile(props) {
     <a
       href={`/portfolio/${p.slug}`}
       class="tile"
+      aria-label={`${p.title} — ${p.discipline}`}
       // classList (not class) so the reveal directive's classes survive
       classList={{ [props.class ?? ""]: !!props.class, "tile--dark": p.tone === "dark" }}
       style={{ "--ar": tileAR(p) }}
@@ -913,7 +950,7 @@ function Tile(props) {
           srcset={srcSet(p.cover)}
           sizes={props.sizes ?? "(max-width: 799px) 100vw, 50vw"}
           src={asset(p.cover)}
-          alt=""
+          alt={`${p.title} — ${p.discipline}`}
           loading={props.eager ? "eager" : "lazy"}
           decoding="async"
           style={p.focus ? { "object-position": p.focus } : undefined}
@@ -940,7 +977,6 @@ function Tile(props) {
 
 // ── Portfolio ─────────────────────────────────────────────────────────
 function PortfolioPage() {
-  usePageTitle("Portfolio");
   const [query, setQuery] = createSignal("");
   const four = useMedia("(min-width: 1101px)");
   const three = useMedia("(min-width: 800px)");
@@ -1044,7 +1080,6 @@ function PortfolioPage() {
 // ── Project detail ────────────────────────────────────────────────────
 function ProjectPage(props) {
   const project = getProject(props.slug);
-  usePageTitle(project?.title ?? "Not found");
   if (!project) return <NotFound />;
 
   const index = projects.indexOf(project);
@@ -1243,7 +1278,6 @@ function CaseStudyList() {
 }
 
 function CaseStudiesPage() {
-  usePageTitle("Case Studies");
   return (
     <main class="page route">
       <section class="page-head">
@@ -1265,7 +1299,6 @@ function CaseStudiesPage() {
 
 function CaseStudyPage(props) {
   const c = getCaseStudy(props.slug);
-  usePageTitle(c ? `${c.title} — Case Study` : "Not found");
   if (!c) return <NotFound />;
 
   const next = caseStudies[(caseStudies.indexOf(c) + 1) % caseStudies.length];
@@ -1420,7 +1453,6 @@ function CaseStudyPage(props) {
 
 // ── Approach ──────────────────────────────────────────────────────────
 function ApproachPage() {
-  usePageTitle("Our Approach");
   return (
     <main class="page route approach">
       <section class="page-head">
@@ -1484,7 +1516,6 @@ function ApproachPage() {
 }
 
 function NotFound() {
-  usePageTitle("Page not found");
   return (
     <main class="page route notfound">
       <h1 class="h1">Page not found</h1>

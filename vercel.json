@@ -1,8 +1,32 @@
 {
-  "rewrites": [
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/index", "destination": "/", "permanent": true },
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/work/:category",
+      "has": [{ "type": "query", "key": "project", "value": "(?<project>[a-z0-9-]+)" }],
+      "destination": "/portfolio/:project",
+      "permanent": true
+    },
+    { "source": "/work/industrial-manufacturing-designs", "destination": "/portfolio?category=manufacturing", "permanent": true },
+    { "source": "/work/blender-studio", "destination": "/portfolio?category=rendering", "permanent": true },
+    { "source": "/work/prototype-designs", "destination": "/portfolio?category=prototype", "permanent": true },
+    { "source": "/work/:any", "destination": "/portfolio", "permanent": true },
+    { "source": "/services/boat", "destination": "/portfolio/boat-design", "permanent": true },
+    { "source": "/services/greenhouse", "destination": "/portfolio/greenhouse", "permanent": true },
+    { "source": "/services/oilmessager", "destination": "/portfolio/oil-massager", "permanent": true },
+    { "source": "/services/perfumebottle", "destination": "/portfolio/perfume-bottle", "permanent": true },
+    { "source": "/services/marker", "destination": "/portfolio/retractable-marker", "permanent": true },
+    { "source": "/services/spampackaging", "destination": "/portfolio/spam-packaging", "permanent": true },
+    { "source": "/services/trimmer", "destination": "/portfolio/autofade-trimmer", "permanent": true },
+    { "source": "/services/waterbottlesleeves", "destination": "/portfolio/water-bottle-sleeves", "permanent": true },
+    { "source": "/services/:any", "destination": "/portfolio", "permanent": true }
+  ],
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     }
   ]
 }
