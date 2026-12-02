@@ -6,7 +6,7 @@
 // Fill these in to show the mail / Instagram / LinkedIn icons in the
 // footer and menu. Empty values are hidden automatically.
 export const contact = {
-  email: "",
+  email: "abubakar@dfabrio.com",
   instagram: "",
   linkedin: "",
 };
@@ -456,6 +456,64 @@ export const featured = [
 ];
 
 export const getProject = (slug) => projects.find((p) => p.slug === slug);
+
+// ── Services (home page + contact page) ───────────────────────────────
+export const services = [
+  {
+    title: "Product Design",
+    text: "From a rough idea or brief to a resolved product: research, sketching, form development and ergonomics for consumer products.",
+  },
+  {
+    title: "Engineering & DFM",
+    text: "Production-minded CAD with wall thickness, draft, parting lines, snap-fits and tolerances engineered in from the start.",
+  },
+  {
+    title: "Prototyping",
+    text: "3D printed prototypes to test fit, mechanism, comfort and assembly, iterated until the product works in hand.",
+  },
+  {
+    title: "Injection Moulding Support",
+    text: "Mould-ready part design and a clear hand-over pack for your toolmaker: drawings, bill of materials and specifications.",
+  },
+  {
+    title: "3D Rendering & Animation",
+    text: "Photoreal Blender renders and product animation for launches, crowdfunding pages, investor decks and e-commerce listings.",
+  },
+  {
+    title: "Packaging Design",
+    text: "Structural and visual packaging concepts, rendered and ready for print and production.",
+  },
+];
+
+// ── Client reviews ────────────────────────────────────────────────────
+// Add REAL reviews only, e.g. copied from Fiverr / Upwork / client emails
+// (with the client's permission). The section stays hidden while empty.
+//   { quote: "…", name: "Jane Doe", role: "Founder, Brand", source: "Upwork" }
+export const reviews = [];
+
+// ── Contact page FAQ ──────────────────────────────────────────────────
+export const faqs = [
+  {
+    q: "What do you need from me to get started?",
+    a: "A short description of the product and the problem it solves. Sketches, photos, reference products, a target price or quantity all help, but none of them are required.",
+  },
+  {
+    q: "Will my idea be kept confidential?",
+    a: "Yes. Client work is treated as confidential and we are happy to sign an NDA before you share any details.",
+  },
+  {
+    q: "What will I receive at the end?",
+    a: "Depending on the project: production-ready CAD (STEP and native files), dimensioned drawings, a bill of materials, prototype files and photoreal renders.",
+  },
+  {
+    q: "Can you work with my manufacturer?",
+    a: "Yes. We design for the process your factory uses and can support the hand-over to your toolmaker or manufacturer.",
+  },
+  {
+    q: "Do you work with clients outside your country?",
+    a: "Yes. We work remotely with clients worldwide, with regular calls and design reviews throughout the project.",
+  },
+];
 
 export const isVideo = (src) => /\.(mp4|webm|mov)$/i.test(src);
 

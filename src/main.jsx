@@ -22,11 +22,14 @@ import {
   categoryShort,
   contact,
   contextImages,
+  faqs,
   featured,
   getProject,
   isVideo,
   legacyRedirect,
   projects,
+  reviews,
+  services,
 } from "./data.js";
 import { caseStudies, getCaseStudy } from "./caseStudies.js";
 import "./styles.css";
@@ -249,6 +252,9 @@ function Icon(props) {
   );
 }
 
+const mailto = (subject = "Project enquiry") =>
+  `mailto:${contact.email}?subject=${encodeURIComponent(subject)}`;
+
 const socialLinks = () =>
   [
     contact.email && { name: "mail", label: "Email", href: `mailto:${contact.email}` },
@@ -318,6 +324,9 @@ function App() {
         <Match when={route().path === "/approach"}>
           <ApproachPage />
         </Match>
+        <Match when={route().path === "/contact"}>
+          <ContactPage />
+        </Match>
         <Match when={legacyRedirect(route().path, route().search)}>
           <main class="page" />
         </Match>
@@ -330,7 +339,9 @@ function App() {
 function usePageTitle(title) {
   createEffect(() => {
     const t = typeof title === "function" ? title() : title;
-    document.title = t ? `${t} — Dfabrio` : "Dfabrio — Industrial Design & Engineering Studio";
+    document.title = t ? `${t} — Dfabrio Studio` : "Dfabrio Studio — Industrial Design & Engineering";
+    // Keep the canonical URL in step with the page so search engines index each route
+    document.querySelector('link[rel="canonical"]')?.setAttribute("href", `https://dfabrio.com${route().path}`);
   });
 }
 
@@ -360,6 +371,7 @@ const menuItems = [
   { href: "/portfolio", label: "Portfolio" },
   { href: "/case-studies", label: "Case Studies" },
   { href: "/approach", label: "Our Approach" },
+  { href: "/contact", label: "Contact" },
 ];
 
 function Menu(props) {
@@ -512,6 +524,9 @@ function Home() {
           </div>
         </section>
         <About />
+        <Services />
+        <Reviews />
+        <ContactCta />
       </div>
     </main>
   );
@@ -599,8 +614,8 @@ function TitleSection() {
 
       // Words drift apart while scrolling past
       const st = { trigger: root, start: "top top", end: "bottom top", scrub: 0.6 };
-      gsap.to(l1, { x: () => -window.innerWidth * 0.14, yPercent: -40, ease: "none", scrollTrigger: st });
-      gsap.to(l2, { x: () => window.innerWidth * 0.06, yPercent: -10, ease: "none", scrollTrigger: st });
+      gsap.to(l1, { xPercent: -22, yPercent: -40, ease: "none", scrollTrigger: st });
+      gsap.to(l2, { xPercent: 30, yPercent: -10, ease: "none", scrollTrigger: st });
     },
   );
 
@@ -609,10 +624,10 @@ function TitleSection() {
       <div class="title__inner">
         <h1 class="title__h">
           <span class="title__line" ref={l1}>
-            D
+            D<span class="title__mark">Fab</span>rio
           </span>
           <span class="title__line" ref={l2}>
-            <span class="title__mark">Fab</span>rio
+            Studio
           </span>
         </h1>
         <p class="title__lede">
@@ -635,10 +650,10 @@ function About() {
     <section class="section about" id="about">
       <div class="about__body">
         <h2 class="h2" use:reveal>
-          About Dfabrio
+          About Dfabrio Studio
         </h2>
         <p use:reveal={60}>
-          Dfabrio is an industrial design and engineering studio
+          Dfabrio Studio is an industrial design and engineering studio
           specialising in innovative, functional product design. With a portfolio
           that runs from moulded consumer goods to luxury boats, we combine
           creativity with technical expertise to deliver products that can
@@ -657,6 +672,140 @@ function About() {
         </div>
       </div>
     </section>
+  );
+}
+
+function Services() {
+  return (
+    <section class="section services" id="services">
+      <div class="section__head">
+        <h2 class="h2" use:reveal>
+          What we do
+        </h2>
+        <p class="muted" use:reveal={80}>
+          One studio from first sketch to factory floor.
+        </p>
+      </div>
+      <ol class="services__grid">
+        <For each={services}>
+          {(s, i) => (
+            <li class="service" use:reveal={(i() % 3) * 80}>
+              <span class="service__n">{pad2(i() + 1)}</span>
+              <h3 class="service__title">{s.title}</h3>
+              <p>{s.text}</p>
+            </li>
+          )}
+        </For>
+      </ol>
+    </section>
+  );
+}
+
+// Renders only when real reviews have been added in data.js
+function Reviews() {
+  return (
+    <Show when={reviews.length}>
+      <section class="section reviews" id="reviews">
+        <div class="section__head">
+          <h2 class="h2" use:reveal>
+            What clients say
+          </h2>
+        </div>
+        <div class="reviews__grid">
+          <For each={reviews}>
+            {(r, i) => (
+              <figure class="review" use:reveal={(i() % 3) * 80}>
+                <blockquote>
+                  <p>“{r.quote}”</p>
+                </blockquote>
+                <figcaption>
+                  <strong>{r.name}</strong>
+                  <Show when={r.role || r.source}>
+                    <span>{[r.role, r.source].filter(Boolean).join(" · ")}</span>
+                  </Show>
+                </figcaption>
+              </figure>
+            )}
+          </For>
+        </div>
+      </section>
+    </Show>
+  );
+}
+
+function ContactCta() {
+  return (
+    <section class="section cta contact-cta" id="contact">
+      <p class="muted" use:reveal>
+        Have a product in mind? Let's talk.
+      </p>
+      <a href={mailto()} class="cta__link cta__link--email" use:reveal={80}>
+        {contact.email} <Icon name="arrow-right" size={40} />
+      </a>
+      <div class="contact-cta__more" use:reveal={140}>
+        <Link href="/contact" class="link-under">
+          How we start a project <Icon name="arrow-right" size={16} />
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+function ContactPage() {
+  usePageTitle("Contact");
+  return (
+    <main class="page route contact">
+      <section class="page-head">
+        <h1 class="h1" use:reveal>
+          Start a project
+        </h1>
+        <p class="lede" use:reveal={80}>
+          Tell us about the product you want to make. Whether it's a sketch on a
+          napkin or a prototype that needs to be ready for production, we'll
+          reply with next steps and an estimate.
+        </p>
+        <a href={mailto()} class="cta__link cta__link--email contact__email" use:reveal={140}>
+          {contact.email} <Icon name="arrow-right" size={40} />
+        </a>
+      </section>
+
+      <section class="section contact__grid">
+        <div use:reveal>
+          <h2 class="h2">How it works</h2>
+          <ol class="contact__steps">
+            <li>
+              <strong>Send a brief</strong>
+              <span>Email us what the product is, who it's for and where you are now.</span>
+            </li>
+            <li>
+              <strong>Intro call</strong>
+              <span>We talk through goals, budget, timeline and how it will be manufactured.</span>
+            </li>
+            <li>
+              <strong>Proposal</strong>
+              <span>You receive a clear scope, deliverables and a fixed quote before any work starts.</span>
+            </li>
+            <li>
+              <strong>Design & deliver</strong>
+              <span>Regular design reviews until you have production-ready files in hand.</span>
+            </li>
+          </ol>
+        </div>
+        <div use:reveal={100}>
+          <h2 class="h2">Questions</h2>
+          <div class="faq">
+            <For each={faqs}>
+              {(f) => (
+                <details class="faq__item">
+                  <summary>{f.q}</summary>
+                  <p>{f.a}</p>
+                </details>
+              )}
+            </For>
+          </div>
+        </div>
+      </section>
+    </main>
   );
 }
 
@@ -1345,9 +1494,12 @@ function Footer() {
             <span>Dfabrio</span>
           </Link>
           <p>
-            An industrial design studio with a strong portfolio of
-            manufacturable products and a history of satisfied clients.
+            Dfabrio Studio is an industrial design and engineering studio taking
+            consumer products from first sketch to production.
           </p>
+          <a href={mailto()} class="footer__email">
+            {contact.email}
+          </a>
         </div>
         <nav class="footer__nav" aria-label="Footer">
           <For each={menuItems}>
@@ -1371,7 +1523,7 @@ function Footer() {
         </Show>
       </div>
       <div class="footer__bottom">
-        <p>© {new Date().getFullYear()} Dfabrio. All rights reserved.</p>
+        <p>© {new Date().getFullYear()} Dfabrio Studio. All rights reserved.</p>
         <button type="button" class="footer__top-btn" onClick={() => scrollToY(0, true)}>
           Back to top <Icon name="arrow-up" size={14} />
         </button>
