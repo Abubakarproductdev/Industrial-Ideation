@@ -330,7 +330,7 @@ function App() {
 function usePageTitle(title) {
   createEffect(() => {
     const t = typeof title === "function" ? title() : title;
-    document.title = t ? `${t} — Industrial Ideation` : "Industrial Ideation — Industrial Design & Engineering Studio";
+    document.title = t ? `${t} — Dfabrio` : "Dfabrio — Industrial Design & Engineering Studio";
   });
 }
 
@@ -338,8 +338,8 @@ function usePageTitle(title) {
 function Header(props) {
   return (
     <header class="site-header">
-      <Link href="/" class="wordmark" aria-label="Industrial Ideation — home">
-        Industrial Ideation
+      <Link href="/" class="wordmark" aria-label="Dfabrio — home">
+        Dfabrio
       </Link>
       <button
         type="button"
@@ -417,7 +417,7 @@ function Menu(props) {
     >
       <div class="menu__bar">
         <Link href="/" class="wordmark wordmark--light" onClick={props.onClose}>
-          Industrial Ideation
+          Dfabrio
         </Link>
         <button
           ref={closeBtn}
@@ -599,8 +599,8 @@ function TitleSection() {
 
       // Words drift apart while scrolling past
       const st = { trigger: root, start: "top top", end: "bottom top", scrub: 0.6 };
-      gsap.to(l1, { xPercent: -26, yPercent: -40, ease: "none", scrollTrigger: st });
-      gsap.to(l2, { xPercent: 26, yPercent: -10, ease: "none", scrollTrigger: st });
+      gsap.to(l1, { x: () => -window.innerWidth * 0.14, yPercent: -40, ease: "none", scrollTrigger: st });
+      gsap.to(l2, { x: () => window.innerWidth * 0.06, yPercent: -10, ease: "none", scrollTrigger: st });
     },
   );
 
@@ -609,10 +609,10 @@ function TitleSection() {
       <div class="title__inner">
         <h1 class="title__h">
           <span class="title__line" ref={l1}>
-            Industrial
+            D
           </span>
           <span class="title__line" ref={l2}>
-            <span class="title__mark">Idea</span>tion
+            <span class="title__mark">Fab</span>rio
           </span>
         </h1>
         <p class="title__lede">
@@ -635,10 +635,10 @@ function About() {
     <section class="section about" id="about">
       <div class="about__body">
         <h2 class="h2" use:reveal>
-          About Industrial Ideation
+          About Dfabrio
         </h2>
         <p use:reveal={60}>
-          Industrial Ideation is an industrial design and engineering studio
+          Dfabrio is an industrial design and engineering studio
           specialising in innovative, functional product design. With a portfolio
           that runs from moulded consumer goods to luxury boats, we combine
           creativity with technical expertise to deliver products that can
@@ -1340,9 +1340,9 @@ function Footer() {
     <footer class="footer">
       <div class="footer__top">
         <div class="footer__brand">
-          <Link href="/" class="footer__logo" aria-label="Industrial Ideation — home">
+          <Link href="/" class="footer__logo" aria-label="Dfabrio — home">
             <img src="/logo.png" alt="" width="44" height="44" />
-            <span>Industrial Ideation</span>
+            <span>Dfabrio</span>
           </Link>
           <p>
             An industrial design studio with a strong portfolio of
@@ -1371,7 +1371,7 @@ function Footer() {
         </Show>
       </div>
       <div class="footer__bottom">
-        <p>© {new Date().getFullYear()} Industrial Ideation. All rights reserved.</p>
+        <p>© {new Date().getFullYear()} Dfabrio. All rights reserved.</p>
         <button type="button" class="footer__top-btn" onClick={() => scrollToY(0, true)}>
           Back to top <Icon name="arrow-up" size={14} />
         </button>

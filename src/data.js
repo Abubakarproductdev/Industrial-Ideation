@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────
-// Industrial Ideation — site content
+// Dfabrio — site content
 // Every image and video referenced here lives in /public.
 // ─────────────────────────────────────────────────────────────────────
 
