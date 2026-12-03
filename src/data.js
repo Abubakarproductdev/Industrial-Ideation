@@ -126,26 +126,51 @@ export const projects = [
   },
   {
     slug: "waterproof-trash-can",
-    title: "Waterproof Car Trash Can",
+    title: "Cup-Holder Car Trash Can",
     category: "prototype",
     tag: "automotive",
+    story: "waterproof-trash-can",
     description:
-      "A compact, waterproof trash can engineered specifically for automotive interiors.",
+      "A compact, waterproof lidded bin that sits in a car's cup holder — taken from concept render to in-car mock-ups and a physical prototype tested in the car.",
     cover: "/Car Trash Can/small.png",
     media: [
       "/Car Trash Can/small.png",
       "/Car Trash Can/2.png",
-      "/Car Trash Can/image.png",
-      "/Car Trash Can/WhatsApp Video 2025-05-18 at 12.27.19 AM.mp4",
-      "/Car Trash Can/WhatsApp Image 2025-05-28 at 11.21.27 PM (1).jpeg",
-      "/Car Trash Can/WhatsApp Image 2025-05-28 at 11.21.29 PM (1).jpeg",
-      "/Car Trash Can/WhatsApp Image 2025-05-28 at 11.21.29 PM.jpeg",
+      "/process/car-bin-compact/in-car-1.jpg",
+      "/process/car-bin-compact/print-test.mp4",
+      "/process/car-bin-compact/road-test.mp4",
     ],
     caseStudy: [
-      { title: "Project Goal", content: "Design a compact waterproof bin suited to automotive interiors and daily use." },
-      { title: "Design Approach", list: ["Space-efficient body for car placement", "Water-resistant containment for spills and waste", "Easy access and removal for cleaning"] },
+      { title: "Project Goal", content: "Design a compact waterproof bin that fits a car's cup holder and is easy to empty." },
+      { title: "Design Approach", list: ["Slim cylindrical body sized for the cup holder", "Lidded top to keep waste contained", "Lifts straight out for emptying and cleaning"] },
+      { title: "Process", list: ["Concept render", "In-car mock-ups to check proportions", "Physical prototype tested in the car"] },
       { title: "Confidential Scope", content: "Detailed drawings, sealing specs and production dimensions are private." },
-      { title: "Outcome", content: "A practical car accessory supported by product renders, reference photos and motion media." },
+    ],
+  },
+  {
+    slug: "seat-back-car-bin",
+    title: "Hanging Car Trash Bin",
+    category: "prototype",
+    tag: "automotive",
+    story: "seat-back-car-bin",
+    description:
+      "A larger car bin that hangs on an adjustable strap — a fabric-covered body over a rigid liner, taken from concept render to a finished unit.",
+    cover: "/Car Trash Can/image.png",
+    media: [
+      "/Car Trash Can/image.png",
+      "/process/car-bin-seat/unit-1.jpg",
+      "/Car Trash Can/WhatsApp Image 2025-05-28 at 11.21.27 PM (1).jpeg",
+      "/process/car-bin-seat/production.mp4",
+      "/process/car-bin-seat/unit-2.jpg",
+      "/Car Trash Can/WhatsApp Image 2025-05-28 at 11.21.29 PM.jpeg",
+      "/process/car-bin-seat/unit-3.jpg",
+      "/Car Trash Can/WhatsApp Image 2025-05-28 at 11.21.29 PM (1).jpeg",
+    ],
+    caseStudy: [
+      { title: "Project Goal", content: "A larger car bin that hangs on a strap instead of sitting on the floor." },
+      { title: "Construction", list: ["Rigid inner liner that holds its shape", "Soft black fabric cover", "Adjustable strap with clip hooks"] },
+      { title: "Process", list: ["Concept render", "Finished, fabric-covered unit"] },
+      { title: "Confidential Scope", content: "Pattern pieces, dimensions and supplier details are private." },
     ],
   },
   {
@@ -343,6 +368,7 @@ export const projects = [
     title: "Wooden Cost-Saving Powerbank",
     category: "manufacturing",
     tag: "electronics",
+    story: "wooden-powerbank",
     description:
       "An eco-friendly powerbank with a wooden housing that reduces manufacturing cost while keeping a premium feel.",
     cover: "/Wooden Power Bank/1.jpg",
@@ -389,6 +415,7 @@ const tiles = {
   "perfume-bottle": ["light", "tall", "Product Design · Glass"],
   "heated-hair-brush": ["light", "wide", "Product Design · Drawings"],
   "waterproof-trash-can": ["dark", "square", "Product Design · Automotive"],
+  "seat-back-car-bin": ["light", "square", "Product Design · Automotive"],
   "oil-massager": ["dark", "square", "Product Design · Mechanism"],
   "smart-infant-chair": ["light", "wide", "Product Design · Prototype"],
   "golf-putting-tool": ["dark", "wide", "Prototype · Drawings"],
@@ -413,6 +440,7 @@ const covers = {
   "perfume-bottle": [0.8, "#dad9d7"],
   "heated-hair-brush": [1.5, "#dad9d7"],
   "waterproof-trash-can": [1.22],
+  "seat-back-car-bin": [1, "#fbf7f4"],
   "oil-massager": [1.3, "#757575"],
   "smart-infant-chair": [1.77],
   "golf-putting-tool": [2.25],
@@ -431,6 +459,60 @@ for (const p of projects) {
   const [ar = 1, plate] = covers[p.slug] ?? [];
   Object.assign(p, { tone, shape, discipline, ar, plate: plate ?? p.plate, fit: plate ? "contain" : p.fit });
 }
+
+// ── Product categories (home + portfolio) ─────────────────────────────
+// What each product is, not how it was made. Order = order on the page;
+// the first `home` items of each group show on the home page.
+export const productGroups = [
+  {
+    id: "personal-care",
+    label: "Personal Care & Grooming",
+    short: "Personal Care",
+    blurb: "Hand-held grooming tools, massagers and bottles.",
+    slugs: ["heated-hair-brush", "autofade-trimmer", "oil-massager", "perfume-bottle", "water-flosser-mold", "miswak-holder"],
+  },
+  {
+    id: "automotive-electronics",
+    label: "Automotive & Electronics",
+    short: "Auto & Electronics",
+    blurb: "Car accessories and an electronics enclosure, taken from CAD to working units.",
+    slugs: ["wooden-powerbank", "waterproof-trash-can", "seat-back-car-bin"],
+  },
+  {
+    id: "home-kids-sport",
+    label: "Home, Kids & Sport",
+    short: "Home & Sport",
+    blurb: "Everyday products for families, learning and play.",
+    slugs: ["smart-infant-chair", "retractable-marker", "golf-putting-tool", "water-bottle-sleeves"],
+  },
+  {
+    id: "tools-fabrication",
+    label: "Tools & Fabrication",
+    short: "Tools",
+    blurb: "Tooling, clamps and sheet-metal parts prepared for manufacture.",
+    slugs: ["injection-molding-paintbrush", "window-clamp-arcaswiss", "laser-cutting-sheet-metal"],
+  },
+  {
+    id: "visualisation-packaging",
+    label: "Visualisation & Packaging",
+    short: "Visualisation",
+    blurb: "Photoreal renders and packaging for presentation and launch.",
+    slugs: ["boat-design", "spam-packaging", "greenhouse"],
+  },
+];
+for (const g of productGroups) {
+  g.items = g.slugs.map((slug) => projects.find((p) => p.slug === slug)).filter(Boolean);
+  for (const p of g.items) p.group = g.id;
+}
+// Anything not listed above still shows, in the last group
+for (const p of projects) {
+  if (!p.group) {
+    const last = productGroups.at(-1);
+    last.items.push(p);
+    p.group = last.id;
+  }
+}
+export const getGroup = (id) => productGroups.find((g) => g.id === id);
 
 // Short label shown first in each tile's tag, e.g. "Prototype · Perfume Bottle"
 export const categoryShort = (id) =>

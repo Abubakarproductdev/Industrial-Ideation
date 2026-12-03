@@ -6,8 +6,9 @@
 //   • src/main.jsx        — keeps <head> in sync while people browse
 // Plain JS only (no DOM, no JSX), so Node can import it.
 // ─────────────────────────────────────────────────────────────────────
-import { categoryLabel, contact, faqs, getProject, projects, services } from "./data.js";
+import { categoryLabel, contact, faqs, getProject, productGroups, projects, services } from "./data.js";
 import { caseStudies, getCaseStudy } from "./caseStudies.js";
+import { getProcessStory, processStories } from "./processStories.js";
 
 export const SITE = "https://dfabrio.com";
 export const BRAND = "Dfabrio Studio";
@@ -111,7 +112,7 @@ const STATIC = {
   },
   "/portfolio": {
     title: `Portfolio — Product Design & Engineering Projects | ${BRAND}`,
-    description: `${projects.length} product design projects by Dfabrio Studio: injection-moulded consumer products, working prototypes and photoreal 3D renders.`,
+    description: `${projects.length} product design projects by Dfabrio Studio, by category — plus three products shown from first sketch to production.`,
     h1: "Portfolio",
   },
   "/case-studies": {
@@ -142,9 +143,12 @@ export function getSeo(path) {
     if (path === "/") {
       body =
         `<h2>What we do</h2>${list(services.map((s) => `<li><strong>${esc(s.title)}</strong> — ${esc(s.text)}</li>`))}` +
-        `<h2>Featured work</h2>${list(projects.map((p) => link(`/portfolio/${p.slug}`, p.title)))}`;
+        productGroups.map((g) => `<h2>${esc(g.label)}</h2>${list(g.items.map((p) => link(`/portfolio/${p.slug}`, p.title)))}`).join("") +
+        `<h2>From sketch to production</h2>${list(processStories.map((st) => link(`/portfolio/process/${st.slug}`, st.title)))}`;
     } else if (path === "/portfolio") {
-      body = list(projects.map((p) => link(`/portfolio/${p.slug}`, `${p.title} — ${categoryLabel(p.category)}`)));
+      body =
+        `<h2>From sketch to production</h2>${list(processStories.map((st) => link(`/portfolio/process/${st.slug}`, st.title)))}` +
+        productGroups.map((g) => `<h2>${esc(g.label)}</h2>${list(g.items.map((p) => link(`/portfolio/${p.slug}`, p.title)))}`).join("");
       nodes.push({
         "@type": "CollectionPage",
         name: "Portfolio",
@@ -193,6 +197,38 @@ export function getSeo(path) {
       intro: base.description,
       body,
       jsonLd: graph(...nodes),
+    };
+  }
+
+  const sm = path.match(/^\/portfolio\/process\/([^/]+)$/);
+  const st = sm && getProcessStory(decodeURIComponent(sm[1]));
+  if (st) {
+    const images = st.stages.flatMap((x) => x.media.map((m) => m.src)).filter((m) => !/\.(mp4|webm|mov)$/i.test(m));
+    return {
+      path,
+      title: [`${st.title} — Sketch to Production | ${BRAND}`, `${st.title} | ${BRAND}`].find((t) => t.length <= 65) ?? `${st.title} | ${BRAND}`,
+      description: clip(st.summary),
+      h1: st.title,
+      intro: st.summary,
+      image: st.cover,
+      type: "article",
+      body: st.stages
+        .map((x, i) => `<h2>Stage ${i + 1}: ${esc(x.label)} — ${esc(x.title)}</h2>${x.body.map((t) => `<p>${esc(t)}</p>`).join("")}`)
+        .join(""),
+      jsonLd: graph(
+        {
+          "@type": "Article",
+          headline: `${st.title} — from sketch to production`,
+          description: st.summary,
+          url: SITE + path,
+          image: images.slice(0, 6).map(abs),
+          author: { "@id": ORG_ID },
+          publisher: { "@id": ORG_ID },
+          mainEntityOfPage: SITE + path,
+        },
+        organization,
+        breadcrumbs([["Home", "/"], ["Portfolio", "/portfolio"], [st.title, path]]),
+      ),
     };
   }
 
@@ -269,6 +305,7 @@ export function getSeo(path) {
 // Every indexable page — used for the sitemap and pre-rendering
 export const allPaths = () => [
   ...Object.keys(STATIC),
+  ...processStories.map((st) => `/portfolio/process/${st.slug}`),
   ...projects.map((p) => `/portfolio/${p.slug}`),
   ...caseStudies.map((c) => `/case-studies/${c.slug}`),
 ];

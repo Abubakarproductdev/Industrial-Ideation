@@ -23,15 +23,17 @@ import {
   contact,
   contextImages,
   faqs,
-  featured,
+  getGroup,
   getProject,
   isVideo,
   legacyRedirect,
+  productGroups,
   projects,
   reviews,
   services,
 } from "./data.js";
 import { caseStudies, getCaseStudy } from "./caseStudies.js";
+import { getProcessStory, processStories } from "./processStories.js";
 import { BRAND, NOT_FOUND, SITE, abs, getSeo } from "./seo.js";
 import "./styles.css";
 
@@ -325,6 +327,10 @@ function App() {
     const m = route().path.match(/^\/case-studies\/([^/]+)$/);
     return m ? decodeURIComponent(m[1]) : null;
   });
+  const storySlug = createMemo(() => {
+    const m = route().path.match(/^\/portfolio\/process\/([^/]+)$/);
+    return m ? decodeURIComponent(m[1]) : null;
+  });
   const projectSlug = createMemo(() => {
     const m = route().path.match(/^\/portfolio\/([^/]+)$/);
     return m ? decodeURIComponent(m[1]) : null;
@@ -368,6 +374,9 @@ function App() {
         </Match>
         <Match when={route().path === "/portfolio"}>
           <PortfolioPage />
+        </Match>
+        <Match when={storySlug()} keyed>
+          {(slug) => <StoryPage slug={slug} />}
         </Match>
         <Match when={projectSlug()} keyed>
           {(slug) => <ProjectPage slug={slug} />}
@@ -527,52 +536,28 @@ function Menu(props) {
 }
 
 // ── Home ──────────────────────────────────────────────────────────────
+// Products grouped by category, three per category (the rest are one
+// click away on the Portfolio), then the sketch-to-production stories.
 function Home() {
-  const twoCols = useMedia("(min-width: 800px)");
-  // Group the featured list into full-width tiles and runs of half tiles
-  const blocks = [];
-  const fixedSlugs = new Set();
-  for (const f of featured) {
-    const project = getProject(f.slug);
-    if (!project) continue;
-    if (f.size === "full") {
-      blocks.push({ full: project });
-    } else {
-      const last = blocks[blocks.length - 1];
-      if (f.fixed) fixedSlugs.add(f.slug);
-      if (last?.halves) last.halves.push(project);
-      else blocks.push({ halves: [project] });
-    }
-  }
   return (
     <main class="route">
       <div class="sheet">
         <TitleSection />
-        <section class="work" id="work">
-          <div class="work__bar">
-            <h2 class="work__title">Featured Work</h2>
-            <Link href="/portfolio" class="work__all">
-              All projects <span class="work__count">{projects.length}</span>
-              <Icon name="arrow-right" size={14} />
-            </Link>
-          </div>
-          <div class="feature">
-            <For each={blocks}>
-              {(block, b) =>
-                block.full ? (
-                  <Tile project={block.full} eager={b() === 0} sizes="(max-width: 1340px) 100vw, 1320px" />
-                ) : (
-                  <Masonry
-                    cols={twoCols() ? 2 : 1}
-                    items={block.halves}
-                    fixed={fixedSlugs}
-                    sizes="(max-width: 799px) 100vw, 50vw"
-                  />
-                )
-              }
+        <section class="work work--grouped" id="work">
+          <div class="wrap">
+            <div class="work__bar">
+              <h2 class="work__title">Work by category</h2>
+              <Link href="/portfolio" class="work__all">
+                All projects <span class="work__count">{projects.length}</span>
+                <Icon name="arrow-right" size={14} />
+              </Link>
+            </div>
+            <For each={productGroups}>
+              {(g, i) => <CategorySection group={g} index={i()} limit={3} eager={i() === 0} />}
             </For>
           </div>
         </section>
+        <ProcessBand />
         <About />
         <Services />
         <Reviews />
@@ -858,221 +843,273 @@ function ContactPage() {
   );
 }
 
-// ── Masonry (gap-free columns) ────────────────────────────────────────
-function useMedia(query) {
-  const mq = window.matchMedia(query);
-  const [matches, setMatches] = createSignal(mq.matches);
-  const onChange = (e) => setMatches(e.matches);
-  mq.addEventListener("change", onChange);
-  onCleanup(() => mq.removeEventListener("change", onChange));
-  return matches;
-}
-
-// Tile proportions follow each image's real shape (clamped a little so very
-// wide or tall images still sit well in a column).
-const tileAR = (p) => Math.min(2, Math.max(0.66, p.ar ?? 1));
-
-// Items go into the currently shortest column, so columns stay balanced.
-// Columns stretch to equal height in CSS; to close the leftover space, tiles
-// with an even studio backdrop ("plate") grow — adding backdrop around the
-// product, never zooming in. A column with none of those lets its last tile
-// grow instead (a small crop) so there are still no white gaps.
-function Masonry(props) {
-  const columns = createMemo(() => {
-    const cols = Array.from({ length: props.cols }, () => ({ h: 0, items: [] }));
-    const place = (item) => {
-      const target = cols.reduce((a, b) => (b.h < a.h - 1e-6 ? b : a));
-      target.items.push(item);
-      target.h += 1 / tileAR(item.project);
-    };
-    const all = props.items.map((project, i) => ({ project, i, stretch: !!project.plate }));
-    // photo tiles first, then the stretchable ones top up the shortest
-    // columns — so (almost) every column has one to absorb the slack
-    all.filter((it) => !it.stretch).forEach(place);
-    all.filter((it) => it.stretch).forEach(place);
-    for (const col of cols) {
-      col.items.sort((a, b) => a.i - b.i); // keep reading order within a column
-      // a "fixed" tile is never cropped; its column just ends with a gap
-      const last = col.items.at(-1);
-      if (last && !col.items.some((it) => it.stretch) && !props.fixed?.has(last.project.slug))
-        last.cropGrow = true;
-    }
-    return cols;
-  });
-  return (
-    <div class="masonry" style={{ "--cols": props.cols }}>
-      <For each={columns()}>
-        {(col, c) => (
-          <div class="masonry__col">
-            <For each={col.items}>
-              {(item, r) => (
-                <Tile
-                  project={item.project}
-                  class={item.stretch ? "is-stretch" : item.cropGrow ? "is-crop-grow" : ""}
-                  eager={item.i < (props.eagerCount ?? 0)}
-                  delay={c() * 70 + r() * 20}
-                  sizes={props.sizes}
-                />
-              )}
-            </For>
-          </div>
-        )}
-      </For>
-    </div>
+// ── Small helpers ─────────────────────────────────────────────────────
+// Plays a muted looping video only while it is on screen (use:playInView)
+function playInView(el) {
+  if (!("IntersectionObserver" in window) || reducedMotion) return;
+  const io = new IntersectionObserver(
+    ([e]) => (e.isIntersecting ? el.play().catch(() => {}) : el.pause()),
+    { threshold: 0.25 },
   );
+  io.observe(el);
+  onCleanup(() => io.disconnect());
 }
 
-// ── Work tile (shared by Featured Work and Portfolio) ────────────────
-function Tile(props) {
+// ── Product cards (home + portfolio) ──────────────────────────────────
+// Every card is the same 4:3 size. How the cover sits in it: products on
+// an even studio backdrop are shown whole on that colour; very tall or very
+// wide photos are shown whole over a soft blurred copy; the rest fill.
+const cardFit = (p) => (p.plate ? "plate" : p.ar < 0.95 || p.ar > 1.9 ? "blur" : "cover");
+const smallSrc = (path) => (path.startsWith("/studio/") ? path.replace(/\.jpg$/, "-1200.jpg") : path);
+
+function Card(props) {
   const p = props.project;
-  let text;
-  // Long tags scroll sideways on hover instead of being cut off
-  const measure = () => {
-    const over = text.scrollWidth - text.clientWidth;
-    text.classList.toggle("is-overflow", over > 0);
-    text.style.setProperty("--shift", `${-(over + 6)}px`);
-  };
+  const fit = cardFit(p);
   return (
     <a
       href={`/portfolio/${p.slug}`}
-      class="tile"
-      aria-label={`${p.title} — ${p.discipline}`}
-      // classList (not class) so the reveal directive's classes survive
-      classList={{ [props.class ?? ""]: !!props.class, "tile--dark": p.tone === "dark" }}
-      style={{ "--ar": tileAR(p) }}
+      class="card"
+      classList={{ [`card--${fit}`]: true }}
       onClick={onLinkClick}
-      onMouseEnter={measure}
       use:reveal={props.delay ?? 0}
     >
-      <div class="tile__media" style={p.plate ? { "background-color": p.plate } : undefined}>
+      <div class="card__media" style={fit === "plate" ? { "background-color": p.plate } : undefined}>
+        <Show when={fit === "blur"}>
+          <img class="card__backdrop" src={asset(smallSrc(p.cover))} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+        </Show>
         <img
-          classList={{ "is-contain": p.fit === "contain" }}
+          class="card__img"
           srcset={srcSet(p.cover)}
-          sizes={props.sizes ?? "(max-width: 799px) 100vw, 50vw"}
+          sizes="(max-width: 599px) 50vw, (max-width: 999px) 33vw, 380px"
           src={asset(p.cover)}
-          alt={`${p.title} — ${p.discipline}`}
+          alt={p.title}
           loading={props.eager ? "eager" : "lazy"}
           decoding="async"
           style={p.focus ? { "object-position": p.focus } : undefined}
         />
+        <Show when={p.story}>
+          <span class="card__badge">Sketch → production</span>
+        </Show>
       </div>
-      <div class="tile__ui">
-        <span class="chip">
-          <span class="chip__text" ref={text}>
-            <span class="chip__track">
-              <span>{categoryShort(p.category)}</span>
-              <span class="chip__dot" aria-hidden="true">
-                ·
-              </span>
-              <span>{p.title}</span>
-            </span>
-          </span>
-          <Icon name="arrow-right" size={12} class="chip__arrow" />
-        </span>
-        <span class="tile__meta">{p.discipline}</span>
+      <div class="card__text">
+        <span class="card__title">{p.title}</span>
+        <span class="card__meta">{p.discipline}</span>
       </div>
     </a>
+  );
+}
+
+// One category: numbered heading, then its cards. `limit` = home teaser
+// (shows a "View all" link); `filter` = portfolio search/filters.
+function CategorySection(props) {
+  const g = props.group;
+  const items = createMemo(() => {
+    const list = props.filter ? g.items.filter(props.filter) : g.items;
+    return props.limit ? list.slice(0, props.limit) : list;
+  });
+  return (
+    <section class="group" id={props.anchor ? g.id : undefined} aria-labelledby={`g-${g.id}`}>
+      <header class="group__head" use:reveal>
+        <span class="group__num">{pad2(props.index + 1)}</span>
+        <div class="group__titles">
+          <h3 class="group__title" id={`g-${g.id}`}>
+            {g.label}
+          </h3>
+          <p class="group__blurb">{g.blurb}</p>
+        </div>
+        <Show
+          when={props.limit}
+          fallback={
+            <span class="group__count">
+              {items().length} {items().length === 1 ? "project" : "projects"}
+            </span>
+          }
+        >
+          <Link href={`/portfolio?group=${g.id}`} class="group__all">
+            View all {g.items.length} <Icon name="arrow-right" size={14} />
+          </Link>
+        </Show>
+      </header>
+      <div class="cards" classList={{ "cards--teaser": !!props.limit }}>
+        <For each={items()}>
+          {(p, i) => <Card project={p} eager={props.eager && i() < 3} delay={(i() % 4) * 60} />}
+        </For>
+      </div>
+    </section>
+  );
+}
+
+// ── Sketch to production: overview band (home + portfolio) ───────────
+// One row per product: a film strip of its stages, first file → last.
+function ProcessBand() {
+  return (
+    <section class="process-band" id="process" aria-labelledby="process-title">
+      <div class="wrap">
+        <div class="process-band__head" use:reveal>
+          <p class="process-band__kicker">From sketch to production</p>
+          <h2 class="process-band__title" id="process-title">
+            Every stage, start to finish.
+          </h2>
+          <p class="process-band__lede">
+            Three products shown with the real working files — CAD sketches and drawings, prototype footage
+            and the finished units.
+          </p>
+        </div>
+        <ol class="process-band__list">
+          <For each={processStories}>
+            {(s, i) => (
+              <li use:reveal={i() * 90}>
+                <a href={`/portfolio/process/${s.slug}`} class="story-card" onClick={onLinkClick}>
+                  <div class="story-card__body">
+                    <span class="story-card__num">{pad2(i() + 1)}</span>
+                    <div>
+                      <h3 class="story-card__title">{s.title}</h3>
+                      <p class="story-card__meta">
+                        {s.kicker} · {s.year} · {s.stages.length} stages
+                      </p>
+                    </div>
+                    <span class="story-card__cta">
+                      View the process <Icon name="arrow-right" size={16} />
+                    </span>
+                  </div>
+                  <div class="story-card__strip">
+                    <For each={s.strip}>
+                      {(f, j) => (
+                        <figure class="story-card__frame">
+                          <img src={asset(f.src)} alt="" loading="lazy" decoding="async" />
+                          <figcaption>
+                            <span>{pad2(j() + 1)}</span> {f.label}
+                          </figcaption>
+                        </figure>
+                      )}
+                    </For>
+                  </div>
+                </a>
+              </li>
+            )}
+          </For>
+        </ol>
+      </div>
+    </section>
   );
 }
 
 // ── Portfolio ─────────────────────────────────────────────────────────
 function PortfolioPage() {
   const [query, setQuery] = createSignal("");
-  const four = useMedia("(min-width: 1101px)");
-  const three = useMedia("(min-width: 800px)");
-  const two = useMedia("(min-width: 521px)");
-  const cols = () => (four() ? 4 : three() ? 3 : two() ? 2 : 1);
-  const tabs = [
-    { id: "all", label: "All" },
-    { id: "manufacturing", label: "Manufacturing" },
-    { id: "rendering", label: "Rendering" },
-    { id: "prototype", label: "Prototype" },
-  ];
-  const countFor = (id) =>
-    id === "all" ? projects.length : projects.filter((p) => p.category === id).length;
-
-  const active = createMemo(() => {
-    const c = new URLSearchParams(route().search).get("category");
-    return categories.some((x) => x.id === c) ? c : "all";
+  const params = createMemo(() => new URLSearchParams(route().search));
+  const active = createMemo(() => (getGroup(params().get("group")) ? params().get("group") : "all"));
+  // Older links filter by discipline (?category=manufacturing); still honoured
+  const discipline = createMemo(() => {
+    const c = params().get("category");
+    return categories.some((x) => x.id === c) ? c : null;
   });
-  const items = createMemo(() => {
+
+  const matches = (p) => {
     const q = query().trim().toLowerCase();
-    return projects.filter(
-      (p) =>
-        (active() === "all" || p.category === active()) &&
-        (!q ||
-          [p.title, p.discipline, p.tag, categoryLabel(p.category), p.description]
-            .join(" ")
-            .toLowerCase()
-            .includes(q)),
+    return (
+      (!discipline() || p.category === discipline()) &&
+      (!q ||
+        [p.title, p.discipline, p.tag, categoryLabel(p.category), getGroup(p.group)?.label, p.description]
+          .join(" ")
+          .toLowerCase()
+          .includes(q))
     );
-  });
+  };
+  const visible = createMemo(() =>
+    productGroups.filter((g) => (active() === "all" || g.id === active()) && g.items.some(matches)),
+  );
 
-  const select = (id) =>
-    navigate(id === "all" ? "/portfolio" : `/portfolio?category=${id}`, { replace: true });
+  const tabs = [
+    { id: "all", label: "All", count: projects.length },
+    ...productGroups.map((g) => ({ id: g.id, label: g.short, count: g.items.length })),
+  ];
+  const select = (id) => navigate(id === "all" ? "/portfolio" : `/portfolio?group=${id}`, { replace: true });
+  const clearDiscipline = () => select(active());
 
-  const placeholder = () =>
-    active() === "all" ? "Search projects" : `Search ${categoryLabel(active())}`;
+  const placeholder = () => (active() === "all" ? "Search projects" : `Search ${getGroup(active()).short}`);
 
   return (
     <main class="page route portfolio">
-      <h1 class="sr-only">Portfolio</h1>
-      <div class="work__bar">
-        <h2 class="work__title">All projects</h2>
-      </div>
-      <div class="controls">
-        <div class="seg" role="tablist" aria-label="Filter projects">
-          <For each={tabs}>
-            {(t) => (
-              <button
-                type="button"
-                role="tab"
-                aria-selected={active() === t.id}
-                class="seg__btn"
-                classList={{ "is-active": active() === t.id }}
-                onClick={() => select(t.id)}
-              >
-                <span>{t.label}</span>
-                <span class="seg__count">{countFor(t.id)}</span>
+      <header class="portfolio__head wrap">
+        <h1 class="portfolio__title" use:reveal>
+          Portfolio
+        </h1>
+        <p class="portfolio__lede" use:reveal={60}>
+          {projects.length} products, grouped by what they are — plus three shown from first sketch to the
+          finished product.
+        </p>
+      </header>
+
+      <ProcessBand />
+
+      <div class="wrap" id="work">
+        <div class="controls">
+          <div class="seg" role="tablist" aria-label="Filter by category">
+            <For each={tabs}>
+              {(t) => (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={active() === t.id}
+                  class="seg__btn"
+                  classList={{ "is-active": active() === t.id }}
+                  onClick={() => select(t.id)}
+                >
+                  <span>{t.label}</span>
+                  <span class="seg__count">{t.count}</span>
+                </button>
+              )}
+            </For>
+          </div>
+          <label class="search">
+            <span class="sr-only">Search projects</span>
+            <input
+              type="search"
+              placeholder={placeholder()}
+              value={query()}
+              onInput={(e) => setQuery(e.currentTarget.value)}
+            />
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="6.5" />
+              <path d="m20 20-4.8-4.8" />
+            </svg>
+          </label>
+        </div>
+
+        <Show when={discipline()}>
+          <p class="filter-note">
+            Showing {categoryLabel(discipline())} work only.{" "}
+            <button type="button" class="link-under" onClick={clearDiscipline}>
+              Show everything
+            </button>
+          </p>
+        </Show>
+
+        <Show
+          when={visible().length}
+          fallback={
+            <div class="empty">
+              <p>No projects match “{query()}”.</p>
+              <button type="button" class="link-under" onClick={() => setQuery("")}>
+                Clear search
               </button>
+            </div>
+          }
+        >
+          <For each={visible()}>
+            {(g) => (
+              <CategorySection
+                group={g}
+                index={productGroups.indexOf(g)}
+                filter={matches}
+                anchor
+                eager={g === visible()[0]}
+              />
             )}
           </For>
-        </div>
-        <label class="search">
-          <span class="sr-only">Search projects</span>
-          <input
-            type="search"
-            placeholder={placeholder()}
-            value={query()}
-            onInput={(e) => setQuery(e.currentTarget.value)}
-          />
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
-            <circle cx="10.5" cy="10.5" r="6.5" />
-            <path d="m20 20-4.8-4.8" />
-          </svg>
-        </label>
+        </Show>
       </div>
-
-      <Show
-        when={items().length}
-        fallback={
-          <div class="empty">
-            <p>No projects match “{query()}”.</p>
-            <button type="button" class="link-under" onClick={() => setQuery("")}>
-              Clear search
-            </button>
-          </div>
-        }
-      >
-        <div class="all-grid">
-          <Masonry
-            cols={cols()}
-            items={items()}
-            eagerCount={4}
-            sizes="(max-width: 520px) 100vw, (max-width: 799px) 50vw, (max-width: 1100px) 33vw, 25vw"
-          />
-        </div>
-      </Show>
     </main>
   );
 }
@@ -1090,12 +1127,13 @@ function ProjectPage(props) {
   );
   const [lightbox, setLightbox] = createSignal(-1);
   const open = (src) => setLightbox(viewable.indexOf(src));
+  const story = project.story ? getProcessStory(project.story) : null;
 
   return (
     <main class="page route project">
       <header class="project__head">
-        <a href={`/portfolio?category=${project.category}`} class="back" onClick={onLinkClick} use:reveal>
-          <Icon name="arrow-left" size={16} /> {categoryLabel(project.category)}
+        <a href={`/portfolio?group=${project.group}`} class="back" onClick={onLinkClick} use:reveal>
+          <Icon name="arrow-left" size={16} /> {getGroup(project.group)?.label ?? "Portfolio"}
         </a>
         <h1 class="project__title" use:reveal={60}>
           {project.title}
@@ -1133,6 +1171,20 @@ function ProjectPage(props) {
         </dl>
       </section>
 
+      <Show when={story}>
+        <Link href={`/portfolio/process/${story.slug}`} class="story-link wrap">
+          <span class="story-link__strip" aria-hidden="true">
+            <For each={story.strip}>{(f) => <img src={asset(f.src)} alt="" loading="lazy" decoding="async" />}</For>
+          </span>
+          <span class="story-link__text">
+            <span class="story-link__kicker">From sketch to production</span>
+            <span class="story-link__title">
+              See all {story.stages.length} stages <Icon name="arrow-right" size={18} />
+            </span>
+          </span>
+        </Link>
+      </Show>
+
       <Show when={gallery.length}>
         <section class="gallery">
           <For each={gallery}>
@@ -1146,7 +1198,7 @@ function ProjectPage(props) {
                     </button>
                   }
                 >
-                  <video src={asset(src)} autoplay muted loop playsinline preload="metadata" />
+                  <video src={asset(src)} autoplay muted loop playsinline preload="metadata" use:playInView />
                 </Show>
               </figure>
             )}
@@ -1179,6 +1231,173 @@ function ProjectPage(props) {
       </Link>
 
       <Lightbox images={viewable} index={lightbox()} setIndex={setLightbox} title={project.title} />
+    </main>
+  );
+}
+
+// ── Sketch to production: one product, stage by stage ────────────────
+function StoryPage(props) {
+  const story = getProcessStory(props.slug);
+  if (!story) return <NotFound />;
+
+  const index = processStories.indexOf(story);
+  const next = processStories[(index + 1) % processStories.length];
+  const project = getProject(story.project);
+  const total = story.stages.length;
+
+  const images = story.stages.flatMap((st) => st.media.filter((m) => !isVideo(m.src)).map((m) => m.src));
+  const [lightbox, setLightbox] = createSignal(-1);
+  const open = (src) => setLightbox(images.indexOf(src));
+
+  // Stage currently in the middle of the screen drives the progress path
+  const [active, setActive] = createSignal(0);
+  const stageEls = [];
+  onMount(() => {
+    if (!("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setActive(Number(e.target.dataset.i));
+      },
+      { rootMargin: "-40% 0px -55% 0px" },
+    );
+    stageEls.forEach((el) => el && io.observe(el));
+    onCleanup(() => io.disconnect());
+  });
+  const go = (id) => (e) => {
+    e.preventDefault();
+    scrollToHash(`#${id}`);
+  };
+
+  // Media layout: portraits sit side by side, a lone landscape spans the
+  // column, and with an odd number of landscapes the first one spans.
+  const span = (st, m, j) => {
+    if (m.wide) return true;
+    if (m.portrait) return false;
+    const land = st.media.filter((x) => !x.portrait);
+    return land.length === 1 ? st.media.length === 1 : land.length % 2 === 1 && land[0] === m && j === 0;
+  };
+
+  return (
+    <main class="page route story">
+      <header class="story__head wrap">
+        <a href="/portfolio#process" class="back" onClick={onLinkClick} use:reveal>
+          <Icon name="arrow-left" size={16} /> Sketch to production
+        </a>
+        <p class="story__kicker" use:reveal={40}>
+          {pad2(index + 1)} / {pad2(processStories.length)} · {story.kicker} · {story.year}
+        </p>
+        <h1 class="story__title" use:reveal={80}>
+          {story.title}
+        </h1>
+        <p class="story__lede" use:reveal={120}>
+          {story.summary}
+        </p>
+      </header>
+
+      <Show when={story.compare}>
+        <section class="compare wrap" aria-label="Where it started and where it ended">
+          <figure class="compare__side" use:reveal>
+            <img src={asset(story.compare.before.src)} alt={`${story.title} — ${story.compare.before.label}`} decoding="async" />
+            <figcaption>
+              <span>Start</span> {story.compare.before.label}
+            </figcaption>
+          </figure>
+          <span class="compare__arrow" aria-hidden="true">
+            <span class="compare__steps">{total} stages</span>
+            <Icon name="arrow-right" size={28} />
+          </span>
+          <figure class="compare__side" use:reveal={100}>
+            <img src={asset(story.compare.after.src)} alt={`${story.title} — ${story.compare.after.label}`} decoding="async" />
+            <figcaption>
+              <span>Finish</span> {story.compare.after.label}
+            </figcaption>
+          </figure>
+        </section>
+      </Show>
+
+      <nav class="story__path" aria-label="Stages" style={{ "--progress": (active() + 1) / total }}>
+        <ol class="wrap">
+          <For each={story.stages}>
+            {(st, i) => (
+              <li classList={{ "is-done": i() < active(), "is-active": i() === active() }}>
+                <a href={`#${st.id}`} onClick={go(st.id)} aria-current={i() === active() ? "step" : undefined}>
+                  <span class="story__path-num">{pad2(i() + 1)}</span>
+                  <span class="story__path-label">{st.label}</span>
+                </a>
+              </li>
+            )}
+          </For>
+        </ol>
+      </nav>
+
+      <div class="story__stages wrap">
+        <For each={story.stages}>
+          {(st, i) => (
+            <section class="stage" id={st.id} data-i={i()} ref={(el) => (stageEls[i()] = el)}>
+              <div class="stage__text" use:reveal>
+                <span class="stage__num">
+                  Stage {pad2(i() + 1)} <span aria-hidden="true">—</span> {st.label}
+                </span>
+                <h2 class="stage__title">{st.title}</h2>
+                <For each={st.body}>{(t) => <p>{t}</p>}</For>
+              </div>
+              <div
+                class="stage__media"
+                classList={{ "stage__media--three": st.media.length === 3 && st.media.every((m) => m.portrait) }}
+              >
+                <For each={st.media}>
+                  {(m, j) => (
+                    <figure
+                      class="stage__fig"
+                      classList={{ "is-wide": span(st, m, j()), "is-portrait": !!m.portrait }}
+                      use:reveal={(j() % 3) * 70}
+                    >
+                      <Show
+                        when={isVideo(m.src)}
+                        fallback={
+                          <button type="button" class="zoom" onClick={() => open(m.src)} aria-label={`View full screen: ${m.caption}`}>
+                            <img src={asset(m.src)} alt={`${story.title} — ${m.caption}`} loading="lazy" decoding="async" />
+                          </button>
+                        }
+                      >
+                        <video
+                          src={asset(m.src)}
+                          poster={m.poster ? asset(m.poster) : undefined}
+                          muted
+                          loop
+                          playsinline
+                          preload="none"
+                          controls={reducedMotion}
+                          aria-label={`${story.title} — ${m.caption}`}
+                          use:playInView
+                        />
+                      </Show>
+                      <figcaption>{m.caption}</figcaption>
+                    </figure>
+                  )}
+                </For>
+              </div>
+            </section>
+          )}
+        </For>
+      </div>
+
+      <Show when={project}>
+        <div class="story__project wrap">
+          <Link href={`/portfolio/${project.slug}`} class="link-under">
+            Project summary and full gallery
+          </Link>
+        </div>
+      </Show>
+
+      <Link href={`/portfolio/process/${next.slug}`} class="next">
+        <span class="next__label">Next process</span>
+        <span class="next__title">
+          {next.title} <Icon name="arrow-right" size={28} />
+        </span>
+      </Link>
+
+      <Lightbox images={images} index={lightbox()} setIndex={setLightbox} title={story.title} />
     </main>
   );
 }
