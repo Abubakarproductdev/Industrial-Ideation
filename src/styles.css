@@ -1799,8 +1799,12 @@ button {
   padding: 0 0 4px;
 }
 /* Home: just the category name above its tiles */
-.group--home {
+.group.group--home {
   margin-top: clamp(28px, 3.5vw, 48px);
+}
+/* the first category sits right under the "Featured Work" bar */
+.work__bar + .group.group--home {
+  margin-top: 14px;
 }
 .group__name {
   margin-bottom: 10px;
