@@ -256,15 +256,17 @@ function Icon(props) {
   );
 }
 
-// Dfabrio mark, from /public/logos. The header uses a blend mode, so there
-// the mark is a one-colour mask (currentColor); on dark panels (menu,
-// footer) it is the full-colour image with a white bar.
+// Dfabrio mark, built from /public/logos/png-logo.png by tools/make_logos.py.
+// On dark panels (menu, footer) it is the full-colour image with a white bar.
+// The header blends with the page (difference), which would turn the orange
+// D blue, so there the bar is a one-colour mask in the blended header and the
+// D is drawn on top in an unblended copy of the header (part="d").
 function LogoMark(props) {
-  return props.light ? (
-    <img class="logo-mark" src="/logos/mark-light.png" alt="" width="279" height="332" />
-  ) : (
-    <span class="logo-mark logo-mark--mask" aria-hidden="true" />
-  );
+  if (props.light)
+    return <img class="logo-mark" src="/logos/dfabrio-mark-light.png" alt="" width="215" height="240" />;
+  if (props.part === "d")
+    return <img class="logo-mark" src="/logos/dfabrio-mark-d.png" alt="" width="215" height="240" />;
+  return <span class="logo-mark logo-mark--mask" aria-hidden="true" />;
 }
 
 const mailto = (subject = "Project enquiry") =>
@@ -406,7 +408,7 @@ function App() {
 
 // ── Header + menu ─────────────────────────────────────────────────────
 function Header(props) {
-  return (
+  return [
     <header class="site-header">
       <Link href="/" class="wordmark" aria-label="Dfabrio — home">
         <LogoMark />
@@ -422,8 +424,13 @@ function Header(props) {
       >
         <Icon name="menu" size={22} />
       </button>
-    </header>
-  );
+    </header>,
+    <div class="site-header site-header--accent" aria-hidden="true">
+      <span class="wordmark">
+        <LogoMark part="d" />
+      </span>
+    </div>,
+  ];
 }
 
 const menuItems = [

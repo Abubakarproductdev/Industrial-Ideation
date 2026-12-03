@@ -233,16 +233,32 @@ button {
 .wordmark--light {
   color: #fff;
 }
-/* mark is 279 × 332 */
+/* mark is 215 × 240, trimmed to the artwork so it lines up with the text */
 .logo-mark {
   flex: none;
-  width: 21px;
   height: 25px;
+  width: auto;
+  aspect-ratio: 215 / 240;
 }
 .logo-mark--mask {
   background: currentColor;
-  -webkit-mask: url("/logos/mark.png") center / contain no-repeat;
-  mask: url("/logos/mark.png") center / contain no-repeat;
+  -webkit-mask: url("/logos/dfabrio-mark-bar.png") center / contain no-repeat;
+  mask: url("/logos/dfabrio-mark-bar.png") center / contain no-repeat;
+}
+/* Unblended copy of the header that draws only the orange D, in exactly the
+   same box as the blended bar below it, so the mark keeps its real colours. */
+.site-header--accent {
+  mix-blend-mode: normal;
+}
+.site-header--accent,
+.site-header--accent > * {
+  pointer-events: none;
+}
+.site-header--accent .wordmark {
+  min-height: 44px; /* the menu button's height, which sets the header row */
+}
+.site-header:has(.wordmark:hover) + .site-header--accent .wordmark {
+  opacity: 0.6;
 }
 .menu__nav {
   flex: 1;
@@ -1079,7 +1095,6 @@ button {
   letter-spacing: -0.025em;
 }
 .footer__logo .logo-mark {
-  width: 32px;
   height: 38px;
 }
 .footer__brand p {
