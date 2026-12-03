@@ -466,6 +466,7 @@ for (const p of projects) {
 export const productGroups = [
   {
     id: "personal-care",
+    lead: "autofade-trimmer", // full-width tile on the home page
     label: "Personal Care & Grooming",
     short: "Personal Care",
     blurb: "Hand-held grooming tools, massagers and bottles.",
@@ -480,6 +481,7 @@ export const productGroups = [
   },
   {
     id: "home-kids-sport",
+    lead: "retractable-marker", // full-width tile on the home page
     label: "Home, Kids & Sport",
     short: "Home & Sport",
     blurb: "Everyday products for families, learning and play.",
@@ -487,6 +489,7 @@ export const productGroups = [
   },
   {
     id: "tools-fabrication",
+    lead: "injection-molding-paintbrush", // full-width tile on the home page
     label: "Tools & Fabrication",
     short: "Tools",
     blurb: "Tooling, clamps and sheet-metal parts prepared for manufacture.",
@@ -494,6 +497,7 @@ export const productGroups = [
   },
   {
     id: "visualisation-packaging",
+    lead: "boat-design", // full-width tile on the home page
     label: "Visualisation & Packaging",
     short: "Visualisation",
     blurb: "Photoreal renders and packaging for presentation and launch.",

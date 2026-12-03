@@ -1783,6 +1783,19 @@ button {
 .work--grouped .work__bar {
   padding: 0 0 4px;
 }
+/* Home: just the category name above its tiles */
+.group--home {
+  margin-top: clamp(28px, 3.5vw, 48px);
+}
+.group__name {
+  margin-bottom: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.group--home .feature {
+  padding: 0;
+}
 
 .group {
   margin-top: clamp(40px, 5vw, 72px);
@@ -2414,10 +2427,6 @@ button {
   .cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px 12px;
-  }
-  /* home teaser: two cards per category keeps the 2-column rows even */
-  .cards--teaser .card:nth-child(n + 3) {
-    display: none;
   }
   .group__head {
     grid-template-columns: auto minmax(0, 1fr);

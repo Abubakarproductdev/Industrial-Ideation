@@ -23,6 +23,7 @@ import {
   contact,
   contextImages,
   faqs,
+  featured,
   getGroup,
   getProject,
   isVideo,
@@ -536,9 +537,10 @@ function Menu(props) {
 }
 
 // ── Home ──────────────────────────────────────────────────────────────
-// Products grouped by category, three per category (the rest are one
-// click away on the Portfolio), then the sketch-to-production stories.
+// Every product, grouped by category, in the original tile grid; then the
+// sketch-to-production stories.
 function Home() {
+  const twoCols = useMedia("(min-width: 800px)");
   return (
     <main class="route">
       <div class="sheet">
@@ -546,14 +548,14 @@ function Home() {
         <section class="work work--grouped" id="work">
           <div class="wrap">
             <div class="work__bar">
-              <h2 class="work__title">Work by category</h2>
+              <h2 class="work__title">Featured Work</h2>
               <Link href="/portfolio" class="work__all">
                 All projects <span class="work__count">{projects.length}</span>
                 <Icon name="arrow-right" size={14} />
               </Link>
             </div>
             <For each={productGroups}>
-              {(g, i) => <CategorySection group={g} index={i()} limit={3} eager={i() === 0} />}
+              {(g, i) => <HomeGroup group={g} index={i()} twoCols={twoCols()} />}
             </For>
           </div>
         </section>
@@ -855,6 +857,123 @@ function playInView(el) {
   onCleanup(() => io.disconnect());
 }
 
+// ── Masonry (gap-free columns) ────────────────────────────────────────
+function useMedia(query) {
+  const mq = window.matchMedia(query);
+  const [matches, setMatches] = createSignal(mq.matches);
+  const onChange = (e) => setMatches(e.matches);
+  mq.addEventListener("change", onChange);
+  onCleanup(() => mq.removeEventListener("change", onChange));
+  return matches;
+}
+
+// Tile proportions follow each image's real shape (clamped a little so very
+// wide or tall images still sit well in a column).
+const tileAR = (p) => Math.min(2, Math.max(0.66, p.ar ?? 1));
+
+// Items go into the currently shortest column, so columns stay balanced.
+// Columns stretch to equal height in CSS; to close the leftover space, tiles
+// with an even studio backdrop ("plate") grow — adding backdrop around the
+// product, never zooming in. A column with none of those lets its last tile
+// grow instead (a small crop) so there are still no white gaps.
+function Masonry(props) {
+  const columns = createMemo(() => {
+    const cols = Array.from({ length: props.cols }, () => ({ h: 0, items: [] }));
+    const place = (item) => {
+      const target = cols.reduce((a, b) => (b.h < a.h - 1e-6 ? b : a));
+      target.items.push(item);
+      target.h += 1 / tileAR(item.project);
+    };
+    const all = props.items.map((project, i) => ({ project, i, stretch: !!project.plate }));
+    // photo tiles first, then the stretchable ones top up the shortest
+    // columns — so (almost) every column has one to absorb the slack
+    all.filter((it) => !it.stretch).forEach(place);
+    all.filter((it) => it.stretch).forEach(place);
+    for (const col of cols) {
+      col.items.sort((a, b) => a.i - b.i); // keep reading order within a column
+      // a "fixed" tile is never cropped; its column just ends with a gap
+      const last = col.items.at(-1);
+      if (last && !col.items.some((it) => it.stretch) && !props.fixed?.has(last.project.slug))
+        last.cropGrow = true;
+    }
+    return cols;
+  });
+  return (
+    <div class="masonry" style={{ "--cols": props.cols }}>
+      <For each={columns()}>
+        {(col, c) => (
+          <div class="masonry__col">
+            <For each={col.items}>
+              {(item, r) => (
+                <Tile
+                  project={item.project}
+                  class={item.stretch ? "is-stretch" : item.cropGrow ? "is-crop-grow" : ""}
+                  eager={item.i < (props.eagerCount ?? 0)}
+                  delay={c() * 70 + r() * 20}
+                  sizes={props.sizes}
+                />
+              )}
+            </For>
+          </div>
+        )}
+      </For>
+    </div>
+  );
+}
+
+// ── Work tile (shared by Featured Work and Portfolio) ────────────────
+function Tile(props) {
+  const p = props.project;
+  let text;
+  // Long tags scroll sideways on hover instead of being cut off
+  const measure = () => {
+    const over = text.scrollWidth - text.clientWidth;
+    text.classList.toggle("is-overflow", over > 0);
+    text.style.setProperty("--shift", `${-(over + 6)}px`);
+  };
+  return (
+    <a
+      href={`/portfolio/${p.slug}`}
+      class="tile"
+      aria-label={`${p.title} — ${p.discipline}`}
+      // classList (not class) so the reveal directive's classes survive
+      classList={{ [props.class ?? ""]: !!props.class, "tile--dark": p.tone === "dark" }}
+      style={{ "--ar": tileAR(p) }}
+      onClick={onLinkClick}
+      onMouseEnter={measure}
+      use:reveal={props.delay ?? 0}
+    >
+      <div class="tile__media" style={p.plate ? { "background-color": p.plate } : undefined}>
+        <img
+          classList={{ "is-contain": p.fit === "contain" }}
+          srcset={srcSet(p.cover)}
+          sizes={props.sizes ?? "(max-width: 799px) 100vw, 50vw"}
+          src={asset(p.cover)}
+          alt={`${p.title} — ${p.discipline}`}
+          loading={props.eager ? "eager" : "lazy"}
+          decoding="async"
+          style={p.focus ? { "object-position": p.focus } : undefined}
+        />
+      </div>
+      <div class="tile__ui">
+        <span class="chip">
+          <span class="chip__text" ref={text}>
+            <span class="chip__track">
+              <span>{categoryShort(p.category)}</span>
+              <span class="chip__dot" aria-hidden="true">
+                ·
+              </span>
+              <span>{p.title}</span>
+            </span>
+          </span>
+          <Icon name="arrow-right" size={12} class="chip__arrow" />
+        </span>
+        <span class="tile__meta">{p.discipline}</span>
+      </div>
+    </a>
+  );
+}
+
 // ── Product cards (home + portfolio) ──────────────────────────────────
 // Every card is the same 4:3 size. How the cover sits in it: products on
 // an even studio backdrop are shown whole on that colour; very tall or very
@@ -899,38 +1018,65 @@ function Card(props) {
   );
 }
 
-// One category: numbered heading, then its cards. `limit` = home teaser
-// (shows a "View all" link); `filter` = portfolio search/filters.
+// Numbered category heading, shared by Home and Portfolio
+function GroupHead(props) {
+  const g = props.group;
+  return (
+    <header class="group__head" use:reveal>
+      <span class="group__num">{pad2(props.index + 1)}</span>
+      <div class="group__titles">
+        <h3 class="group__title" id={`g-${g.id}`}>
+          {g.label}
+        </h3>
+        <p class="group__blurb">{g.blurb}</p>
+      </div>
+      {props.children}
+    </header>
+  );
+}
+
+// Home: one category in the original tile grid — a full-width lead tile,
+// then the rest in gap-free two-column masonry.
+const homeFixed = new Set(featured.filter((f) => f.fixed).map((f) => f.slug));
+function HomeGroup(props) {
+  const g = props.group;
+  const lead = g.items.find((p) => p.slug === g.lead);
+  const rest = g.items.filter((p) => p !== lead);
+  return (
+    <section class="group group--home" aria-labelledby={`g-${g.id}`}>
+      <h3 class="group__name" id={`g-${g.id}`} use:reveal>
+        {g.label}
+      </h3>
+      <div class="feature">
+        <Show when={lead}>
+          <Tile project={lead} eager={props.index === 0} sizes="(max-width: 1340px) 100vw, 1180px" />
+        </Show>
+        <Show when={rest.length}>
+          <Masonry
+            cols={props.twoCols ? 2 : 1}
+            items={rest}
+            fixed={homeFixed}
+            eagerCount={props.index === 0 ? 2 : 0}
+            sizes="(max-width: 799px) 100vw, 590px"
+          />
+        </Show>
+      </div>
+    </section>
+  );
+}
+
+// Portfolio: one category as uniform cards; `filter` = search/filters
 function CategorySection(props) {
   const g = props.group;
-  const items = createMemo(() => {
-    const list = props.filter ? g.items.filter(props.filter) : g.items;
-    return props.limit ? list.slice(0, props.limit) : list;
-  });
+  const items = createMemo(() => (props.filter ? g.items.filter(props.filter) : g.items));
   return (
     <section class="group" id={props.anchor ? g.id : undefined} aria-labelledby={`g-${g.id}`}>
-      <header class="group__head" use:reveal>
-        <span class="group__num">{pad2(props.index + 1)}</span>
-        <div class="group__titles">
-          <h3 class="group__title" id={`g-${g.id}`}>
-            {g.label}
-          </h3>
-          <p class="group__blurb">{g.blurb}</p>
-        </div>
-        <Show
-          when={props.limit}
-          fallback={
-            <span class="group__count">
-              {items().length} {items().length === 1 ? "project" : "projects"}
-            </span>
-          }
-        >
-          <Link href={`/portfolio?group=${g.id}`} class="group__all">
-            View all {g.items.length} <Icon name="arrow-right" size={14} />
-          </Link>
-        </Show>
-      </header>
-      <div class="cards" classList={{ "cards--teaser": !!props.limit }}>
+      <GroupHead group={g} index={props.index}>
+        <span class="group__count">
+          {items().length} {items().length === 1 ? "project" : "projects"}
+        </span>
+      </GroupHead>
+      <div class="cards">
         <For each={items()}>
           {(p, i) => <Card project={p} eager={props.eager && i() < 3} delay={(i() % 4) * 60} />}
         </For>
