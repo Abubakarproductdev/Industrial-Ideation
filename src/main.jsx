@@ -1196,8 +1196,6 @@ function PortfolioPage() {
         </p>
       </header>
 
-      <ProcessBand />
-
       <div class="wrap" id="work">
         <div class="controls">
           <div class="seg" role="tablist" aria-label="Filter by category">
@@ -1265,6 +1263,8 @@ function PortfolioPage() {
           </For>
         </Show>
       </div>
+
+      <ProcessBand />
     </main>
   );
 }

@@ -2537,3 +2537,9 @@ button {
     width: 100%;
   }
 }
+
+/* Portfolio: breathing room between the project grid and the
+   sketch-to-production band at the end of the page */
+.wrap#work + .process-band {
+  margin-top: clamp(64px, 8vw, 120px);
+}
