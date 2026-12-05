@@ -544,10 +544,10 @@ export const homeRows = [
   [{ slug: "water-flosser-mold" }, { slug: "smart-infant-chair" }],
   [{ slug: "wooden-powerbank" }, { slug: "miswak-holder" }],
   [{ slug: "retractable-marker", ar: 2.2 }],
-  [{ slug: "spam-packaging" }, { slug: "oil-massager", ar: 2 }],
+  [{ slug: "spam-packaging" }, { slug: "oil-massager" }],
   // trash can sits under the massager: an empty slot as wide as the spam
   // packaging on the left, then empty space after it on the right
-  [{ space: "spam-packaging" }, { slug: "waterproof-trash-can", ar: 0.9 }, { space: 1.1 }],
+  [{ space: "spam-packaging" }, { slug: "waterproof-trash-can", ar: 0.9 }, { space: 0.4 }],
 ];
 
 export const getProject = (slug) => projects.find((p) => p.slug === slug);
