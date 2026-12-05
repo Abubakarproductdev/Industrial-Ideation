@@ -540,8 +540,8 @@ export const categoryShort = (id) =>
 // (the photo is cropped to fit, or shown whole on its backdrop if it has one).
 export const homeRows = [
   [{ slug: "autofade-trimmer" }],
-  [{ slug: "water-flosser-mold" }, { slug: "spam-packaging" }],
-  [{ slug: "wooden-powerbank" }, { slug: "miswak-holder" }],
+  [{ slug: "water-flosser-mold" }, { slug: "wooden-powerbank" }],
+  [{ slug: "spam-packaging" }, { slug: "miswak-holder" }],
   [{ slug: "retractable-marker", ar: 2.2 }],
   [{ slug: "water-bottle-sleeves" }, { slug: "oil-massager", ar: 2 }, { slug: "waterproof-trash-can", ar: 0.9 }],
 ];
