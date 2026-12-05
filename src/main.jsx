@@ -1024,6 +1024,10 @@ function HomeRows() {
   const rows = homeRows.map((row) =>
     row
       .map((it) => {
+        if (it.space != null) {
+          const ref = typeof it.space === "string" && projects.find((x) => x.slug === it.space);
+          return { space: true, ar: ref ? tileAR(ref) : it.space };
+        }
         const p = projects.find((x) => x.slug === it.slug);
         return p && { p, ar: it.ar ?? tileAR(p) };
       })
@@ -1035,7 +1039,10 @@ function HomeRows() {
         {(row, r) => (
           <div class="home-row">
             <For each={row}>
-              {(it, i) => (
+              {(it, i) =>
+                it.space ? (
+                  <div class="home-row__space" style={{ "--ar": it.ar }} aria-hidden="true" />
+                ) : (
                 <Tile
                   project={it.p}
                   ar={it.ar}
@@ -1044,7 +1051,8 @@ function HomeRows() {
                   delay={i() * 80}
                   sizes={row.length === 1 ? "100vw" : row.length === 2 ? "(max-width: 799px) 100vw, 70vw" : "(max-width: 799px) 100vw, 40vw"}
                 />
-              )}
+                )
+              }
             </For>
           </div>
         )}

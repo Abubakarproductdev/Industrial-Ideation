@@ -538,12 +538,16 @@ export const categoryShort = (id) =>
 // (ar = width / height), so a portrait sits narrow beside a wide image
 // instead of two equal halves. ar here overrides the cover's own proportion
 // (the photo is cropped to fit, or shown whole on its backdrop if it has one).
+// { space } leaves an empty slot: a number is its ar, a slug copies that tile's.
 export const homeRows = [
   [{ slug: "autofade-trimmer" }],
   [{ slug: "water-flosser-mold" }, { slug: "smart-infant-chair" }],
   [{ slug: "wooden-powerbank" }, { slug: "miswak-holder" }],
   [{ slug: "retractable-marker", ar: 2.2 }],
-  [{ slug: "spam-packaging" }, { slug: "oil-massager", ar: 2 }, { slug: "waterproof-trash-can", ar: 0.9 }],
+  [{ slug: "spam-packaging" }, { slug: "oil-massager", ar: 2 }],
+  // trash can sits under the massager: an empty slot as wide as the spam
+  // packaging on the left, then empty space after it on the right
+  [{ space: "spam-packaging" }, { slug: "waterproof-trash-can", ar: 0.9 }, { space: 1.1 }],
 ];
 
 export const getProject = (slug) => projects.find((p) => p.slug === slug);

@@ -2528,7 +2528,8 @@ button {
   display: flex;
   gap: var(--tile-gap);
 }
-.home-row > .tile {
+.home-row > .tile,
+.home-row > .home-row__space {
   flex: var(--ar) 1 0%;
   min-width: 0;
 }
@@ -2539,6 +2540,9 @@ button {
   .home-row > .tile {
     flex: none;
     width: 100%;
+  }
+  .home-row__space {
+    display: none;
   }
 }
 
