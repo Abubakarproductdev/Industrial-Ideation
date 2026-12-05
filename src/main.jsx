@@ -979,10 +979,11 @@ function Tile(props) {
 }
 
 // ── Product cards (home + portfolio) ──────────────────────────────────
-// Every card is the same 4:3 size. How the cover sits in it: products on
-// an even studio backdrop are shown whole on that colour; very tall or very
-// wide photos are shown whole over a soft blurred copy; the rest fill.
-const cardFit = (p) => (p.plate ? "plate" : p.ar < 0.95 || p.ar > 1.9 ? "blur" : "cover");
+// Every card is the same tall 3:4 frame with no text around it; the name
+// shows on hover. Products on an even studio backdrop are shown whole on
+// that colour; wide photos are shown whole over a soft blurred copy; the
+// rest fill the frame.
+const cardFit = (p) => (p.plate ? "plate" : p.ar > 1.35 ? "blur" : "cover");
 const smallSrc = (path) => (path.startsWith("/studio/") ? path.replace(/\.jpg$/, "-1200.jpg") : path);
 
 function Card(props) {
@@ -993,6 +994,7 @@ function Card(props) {
       href={`/portfolio/${p.slug}`}
       class="card"
       classList={{ [`card--${fit}`]: true }}
+      aria-label={p.title}
       onClick={onLinkClick}
       use:reveal={props.delay ?? 0}
     >
@@ -1003,39 +1005,16 @@ function Card(props) {
         <img
           class="card__img"
           srcset={srcSet(p.cover)}
-          sizes="(max-width: 599px) 50vw, (max-width: 999px) 33vw, 380px"
+          sizes="(max-width: 720px) 50vw, (max-width: 1400px) 33vw, 460px"
           src={asset(p.cover)}
           alt={p.title}
           loading={props.eager ? "eager" : "lazy"}
           decoding="async"
           style={p.focus ? { "object-position": p.focus } : undefined}
         />
-        <Show when={p.story}>
-          <span class="card__badge">Sketch → production</span>
-        </Show>
-      </div>
-      <div class="card__text">
-        <span class="card__title">{p.title}</span>
-        <span class="card__meta">{p.discipline}</span>
+        <span class="card__name">{p.title}</span>
       </div>
     </a>
-  );
-}
-
-// Numbered category heading, shared by Home and Portfolio
-function GroupHead(props) {
-  const g = props.group;
-  return (
-    <header class="group__head" use:reveal>
-      <span class="group__num">{pad2(props.index + 1)}</span>
-      <div class="group__titles">
-        <h3 class="group__title" id={`g-${g.id}`}>
-          {g.label}
-        </h3>
-        <p class="group__blurb">{g.blurb}</p>
-      </div>
-      {props.children}
-    </header>
   );
 }
 
@@ -1080,11 +1059,9 @@ function CategorySection(props) {
   const items = createMemo(() => (props.filter ? g.items.filter(props.filter) : g.items));
   return (
     <section class="group" id={props.anchor ? g.id : undefined} aria-labelledby={`g-${g.id}`}>
-      <GroupHead group={g} index={props.index}>
-        <span class="group__count">
-          {items().length} {items().length === 1 ? "project" : "projects"}
-        </span>
-      </GroupHead>
+      <h3 class="group__label" id={`g-${g.id}`} use:reveal>
+        {g.label}
+      </h3>
       <div class="cards">
         <For each={items()}>
           {(p, i) => <Card project={p} eager={props.eager && i() < 3} delay={(i() % 4) * 60} />}
