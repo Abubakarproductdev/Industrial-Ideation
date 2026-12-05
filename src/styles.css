@@ -2506,3 +2506,34 @@ button {
     transition: none;
   }
 }
+
+/* ── Home: hand-picked work rows, full page width ─────────────────────── */
+.work__bleed {
+  padding: 0 var(--tile-gap);
+}
+.work--home .work__bar {
+  padding: 0 clamp(6px, 1.5vw, 20px) 14px;
+}
+.home-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tile-gap);
+}
+/* Same height across a row; widths follow each tile's proportion */
+.home-row {
+  display: flex;
+  gap: var(--tile-gap);
+}
+.home-row > .tile {
+  flex: var(--ar) 1 0%;
+  min-width: 0;
+}
+@media (max-width: 799px) {
+  .home-row {
+    flex-direction: column;
+  }
+  .home-row > .tile {
+    flex: none;
+    width: 100%;
+  }
+}

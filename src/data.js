@@ -533,23 +533,17 @@ export const getGroup = (id) => productGroups.find((g) => g.id === id);
 export const categoryShort = (id) =>
   ({ manufacturing: "Manufacturing", rendering: "Blender Studio", prototype: "Prototype" })[id] ?? id;
 
-// Home page "Featured Work" layout, top to bottom:
-//   full = one 16:9 tile across the page
-//   tall (4:5) / wide (3:2) = half-width tiles; consecutive half tiles are
-//   packed into two gap-free columns (shorter column's tiles grow to fit)
-//   fixed: true = never crop-grow this tile; its column may end with a gap
-export const featured = [
-  { slug: "autofade-trimmer", size: "full" },
-  { slug: "heated-hair-brush", size: "wide", fixed: true },
-  { slug: "waterproof-trash-can", size: "tall" },
-  { slug: "spam-packaging", size: "tall" },
-  { slug: "retractable-marker", size: "full" },
-  { slug: "smart-infant-chair", size: "wide", fixed: true },
-  { slug: "oil-massager", size: "wide" },
-  { slug: "golf-putting-tool", size: "full" },
-  { slug: "water-bottle-sleeves", size: "tall" },
-  { slug: "perfume-bottle", size: "tall" },
-  { slug: "boat-design", size: "full" },
+// Home page "Featured Work": a hand-picked set of rows, top to bottom.
+// Tiles in a row share one height; each one's width follows its proportion
+// (ar = width / height), so a portrait sits narrow beside a wide image
+// instead of two equal halves. ar here overrides the cover's own proportion
+// (the photo is cropped to fit, or shown whole on its backdrop if it has one).
+export const homeRows = [
+  [{ slug: "autofade-trimmer" }],
+  [{ slug: "water-flosser-mold" }, { slug: "spam-packaging" }],
+  [{ slug: "wooden-powerbank" }, { slug: "miswak-holder" }],
+  [{ slug: "retractable-marker", ar: 2.2 }],
+  [{ slug: "water-bottle-sleeves" }, { slug: "oil-massager", ar: 2 }, { slug: "waterproof-trash-can", ar: 0.9 }],
 ];
 
 export const getProject = (slug) => projects.find((p) => p.slug === slug);

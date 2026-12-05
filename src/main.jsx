@@ -23,7 +23,7 @@ import {
   contact,
   contextImages,
   faqs,
-  featured,
+  homeRows,
   getGroup,
   getProject,
   isVideo,
@@ -547,13 +547,12 @@ function Menu(props) {
 // Every product, grouped by category, in the original tile grid; then the
 // sketch-to-production stories.
 function Home() {
-  const twoCols = useMedia("(min-width: 800px)");
   return (
     <main class="route">
       <div class="sheet">
         <TitleSection />
-        <section class="work work--grouped" id="work">
-          <div class="wrap">
+        <section class="work work--home" id="work">
+          <div class="work__bleed">
             <div class="work__bar">
               <h2 class="work__title">Featured Work</h2>
               <Link href="/portfolio" class="work__all">
@@ -561,9 +560,7 @@ function Home() {
                 <Icon name="arrow-right" size={14} />
               </Link>
             </div>
-            <For each={productGroups}>
-              {(g, i) => <HomeGroup group={g} index={i()} twoCols={twoCols()} />}
-            </For>
+            <HomeRows />
           </div>
         </section>
         <ProcessBand />
@@ -945,7 +942,7 @@ function Tile(props) {
       aria-label={`${p.title} — ${p.discipline}`}
       // classList (not class) so the reveal directive's classes survive
       classList={{ [props.class ?? ""]: !!props.class, "tile--dark": p.tone === "dark" }}
-      style={{ "--ar": tileAR(p) }}
+      style={{ "--ar": props.ar ?? tileAR(p) }}
       onClick={onLinkClick}
       onMouseEnter={measure}
       use:reveal={props.delay ?? 0}
@@ -1042,33 +1039,38 @@ function GroupHead(props) {
   );
 }
 
-// Home: one category in the original tile grid — a full-width lead tile,
-// then the rest in gap-free two-column masonry.
-const homeFixed = new Set(featured.filter((f) => f.fixed).map((f) => f.slug));
-function HomeGroup(props) {
-  const g = props.group;
-  const lead = g.items.find((p) => p.slug === g.lead);
-  const rest = g.items.filter((p) => p !== lead);
+// Home: hand-picked rows across the full page width. In a row every tile
+// has the same height and a width that follows its proportion.
+function HomeRows() {
+  const rows = homeRows.map((row) =>
+    row
+      .map((it) => {
+        const p = projects.find((x) => x.slug === it.slug);
+        return p && { p, ar: it.ar ?? tileAR(p) };
+      })
+      .filter(Boolean),
+  );
   return (
-    <section class="group group--home" aria-labelledby={`g-${g.id}`}>
-      <h3 class="group__name" id={`g-${g.id}`} use:reveal>
-        {g.label}
-      </h3>
-      <div class="feature">
-        <Show when={lead}>
-          <Tile project={lead} eager={props.index === 0} sizes="(max-width: 1340px) 100vw, 1180px" />
-        </Show>
-        <Show when={rest.length}>
-          <Masonry
-            cols={props.twoCols ? 2 : 1}
-            items={rest}
-            fixed={homeFixed}
-            eagerCount={props.index === 0 ? 2 : 0}
-            sizes="(max-width: 799px) 100vw, 590px"
-          />
-        </Show>
-      </div>
-    </section>
+    <div class="home-rows">
+      <For each={rows}>
+        {(row, r) => (
+          <div class="home-row">
+            <For each={row}>
+              {(it, i) => (
+                <Tile
+                  project={it.p}
+                  ar={it.ar}
+                  class="home-row__tile"
+                  eager={r() === 0}
+                  delay={i() * 80}
+                  sizes={row.length === 1 ? "100vw" : row.length === 2 ? "(max-width: 799px) 100vw, 70vw" : "(max-width: 799px) 100vw, 40vw"}
+                />
+              )}
+            </For>
+          </div>
+        )}
+      </For>
+    </div>
   );
 }
 
