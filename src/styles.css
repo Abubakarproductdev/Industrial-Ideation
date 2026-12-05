@@ -2529,7 +2529,7 @@ button {
   gap: var(--tile-gap);
 }
 .home-row > .tile,
-.home-row > .home-row__space {
+.home-row > .home-row__stack {
   flex: var(--ar) 1 0%;
   min-width: 0;
 }
@@ -2541,8 +2541,20 @@ button {
     flex: none;
     width: 100%;
   }
-  .home-row__space {
-    display: none;
+  .home-row > .home-row__stack {
+    flex: none;
+  }
+}
+/* a column of tiles at one width; the tile beside it stretches to the
+   column's full height (its photo is cropped to fit) */
+.home-row__stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tile-gap);
+}
+@media (min-width: 800px) {
+  .home-row--stacked > .tile {
+    aspect-ratio: auto;
   }
 }
 

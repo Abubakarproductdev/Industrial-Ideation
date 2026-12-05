@@ -1021,41 +1021,47 @@ function Card(props) {
 // Home: hand-picked rows across the full page width. In a row every tile
 // has the same height and a width that follows its proportion.
 function HomeRows() {
+  const pick = (it) => {
+    const p = projects.find((x) => x.slug === it.slug);
+    return p && { p, ar: it.ar ?? tileAR(p) };
+  };
+  // { stack: [...] } = tiles one above the other at a shared width. Its
+  // overall proportion is 1 / (sum of 1/ar) so it lines up with the row.
   const rows = homeRows.map((row) =>
     row
       .map((it) => {
-        if (it.space != null) {
-          const ref = typeof it.space === "string" && projects.find((x) => x.slug === it.space);
-          return { space: true, ar: ref ? tileAR(ref) : it.space };
-        }
-        const p = projects.find((x) => x.slug === it.slug);
-        return p && { p, ar: it.ar ?? tileAR(p) };
+        if (!it.stack) return pick(it);
+        const items = it.stack.map(pick).filter(Boolean);
+        return { items, ar: 1 / items.reduce((n, x) => n + 1 / x.ar, 0) };
       })
       .filter(Boolean),
+  );
+  const tile = (it, r, i, sizes) => (
+    <Tile project={it.p} ar={it.ar} class="home-row__tile" eager={r === 0} delay={i * 80} sizes={sizes} />
   );
   return (
     <div class="home-rows">
       <For each={rows}>
-        {(row, r) => (
-          <div class="home-row">
-            <For each={row}>
-              {(it, i) =>
-                it.space ? (
-                  <div class="home-row__space" style={{ "--ar": it.ar }} aria-hidden="true" />
-                ) : (
-                <Tile
-                  project={it.p}
-                  ar={it.ar}
-                  class="home-row__tile"
-                  eager={r() === 0}
-                  delay={i() * 80}
-                  sizes={row.length === 1 ? "100vw" : row.length === 2 ? "(max-width: 799px) 100vw, 70vw" : "(max-width: 799px) 100vw, 40vw"}
-                />
-                )
-              }
-            </For>
-          </div>
-        )}
+        {(row, r) => {
+          const sizes =
+            row.length === 1 ? "100vw" : row.length === 2 ? "(max-width: 799px) 100vw, 70vw" : "(max-width: 799px) 100vw, 40vw";
+          const stacked = row.some((it) => it.items);
+          return (
+            <div class="home-row" classList={{ "home-row--stacked": stacked }}>
+              <For each={row}>
+                {(it, i) =>
+                  it.items ? (
+                    <div class="home-row__stack" style={{ "--ar": it.ar }}>
+                      <For each={it.items}>{(s, j) => tile(s, r(), i() + j(), sizes)}</For>
+                    </div>
+                  ) : (
+                    tile(it, r(), i(), sizes)
+                  )
+                }
+              </For>
+            </div>
+          );
+        }}
       </For>
     </div>
   );
