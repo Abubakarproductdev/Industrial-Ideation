@@ -2563,3 +2563,69 @@ button {
 .wrap#work + .process-band {
   margin-top: clamp(64px, 8vw, 120px);
 }
+
+/* ── Header actions (theme + menu) ──────────────────────────────────── */
+.site-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.site-header__actions .icon-btn--theme {
+  margin-right: 0;
+}
+
+/* ── Dark theme ─────────────────────────────────────────────────────── */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #f2f2f2;
+  --paper: #0b0b0b;
+  --text-2: #c8c8c8;
+  --muted: #9a9a9a;
+  --plate: #161616;
+  --line: rgba(255, 255, 255, 0.12);
+}
+[data-theme="dark"] .seg,
+[data-theme="dark"] .search,
+[data-theme="dark"] .story__path ol {
+  background: rgba(38, 38, 38, 0.85);
+}
+[data-theme="dark"] .seg__btn,
+[data-theme="dark"] .story__path a {
+  color: rgba(255, 255, 255, 0.5);
+}
+[data-theme="dark"] .seg__btn:hover,
+[data-theme="dark"] .story__path a:hover {
+  color: #fff;
+}
+[data-theme="dark"] .seg__btn.is-active,
+[data-theme="dark"] .story__path li.is-active a {
+  background: #f2f2f2;
+  color: #000;
+}
+[data-theme="dark"] .seg__count {
+  color: rgba(255, 255, 255, 0.38);
+}
+[data-theme="dark"] .story__path li.is-done a {
+  color: rgba(255, 255, 255, 0.75);
+}
+[data-theme="dark"] .search {
+  color: rgba(255, 255, 255, 0.55);
+}
+[data-theme="dark"] .search input {
+  color: #fff;
+}
+[data-theme="dark"] .search input::placeholder {
+  color: rgba(255, 255, 255, 0.42);
+}
+[data-theme="dark"] .tile__meta {
+  color: #f2f2f2;
+}
+/* Pure-black panels sit on a near-black page: lift them slightly */
+[data-theme="dark"] .footer,
+[data-theme="dark"] .case-card,
+[data-theme="dark"] .process-band {
+  background: #141414;
+}
+[data-theme="dark"] .footer {
+  border-top: 1px solid var(--line);
+}

@@ -10,7 +10,9 @@ import { categoryLabel, contact, faqs, getProject, productGroups, projects, serv
 import { caseStudies, getCaseStudy } from "./caseStudies.js";
 import { getProcessStory, processStories } from "./processStories.js";
 
-export const SITE = "https://dfabrio.com";
+// The live site is served from www (dfabrio.com redirects there), so every
+// canonical, sitemap and share URL must use www too.
+export const SITE = "https://www.dfabrio.com";
 export const BRAND = "Dfabrio Studio";
 const DEFAULT_IMAGE = "/og.jpg";
 

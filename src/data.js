@@ -7,8 +7,8 @@
 // footer and menu. Empty values are hidden automatically.
 export const contact = {
   email: "abubakar@dfabrio.com",
-  instagram: "",
-  linkedin: "",
+  instagram: "https://www.instagram.com/dfabrio_studio/",
+  linkedin: "https://www.linkedin.com/in/muhammad-abubakar-070562454/",
 };
 
 export const categories = [

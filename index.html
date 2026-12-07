@@ -9,7 +9,7 @@
       name="description"
       content="Dfabrio Studio designs and engineers consumer products: sketch to production-ready CAD, 3D printed prototypes, injection moulding support and 3D renders."
     />
-    <link rel="canonical" href="https://dfabrio.com/" />
+    <link rel="canonical" href="https://www.dfabrio.com/" />
     <!-- /seo -->
     <meta name="theme-color" content="#000000" />
     <meta name="author" content="Dfabrio Studio" />
@@ -24,7 +24,15 @@
     />
     <!-- The plain-HTML page summary is for crawlers and no-JS visitors;
          with JavaScript on, the app replaces it before it is ever shown. -->
-    <script>document.documentElement.classList.add("js");</script>
+    <script>
+      document.documentElement.classList.add("js");
+      // Colour theme: saved choice, else the system setting. Runs before paint.
+      try {
+        var t = localStorage.getItem("theme");
+        if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
     <style>
       .js .seo-fallback { display: none; }
       .seo-fallback { max-width: 720px; margin: 0 auto; padding: 96px 24px; font: 16px/1.7 Inter, system-ui, sans-serif; }
