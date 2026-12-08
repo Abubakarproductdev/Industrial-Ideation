@@ -26,10 +26,9 @@
          with JavaScript on, the app replaces it before it is ever shown. -->
     <script>
       document.documentElement.classList.add("js");
-      // Colour theme: saved choice, else the system setting. Runs before paint.
+      // Colour theme: light by default; dark only if the visitor chose it. Runs before paint.
       try {
-        var t = localStorage.getItem("theme");
-        if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        var t = localStorage.getItem("theme") === "dark" ? "dark" : "light";
         document.documentElement.dataset.theme = t;
       } catch (e) {}
     </script>
