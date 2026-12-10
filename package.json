@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build && node tools/prerender.mjs",
+    "pdfs": "node tools/make-pdfs.mjs",
     "start": "vite preview --host 0.0.0.0",
     "lint": "eslint"
   },

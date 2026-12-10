@@ -204,6 +204,13 @@ function Icon(props) {
       </>
     ),
     moon: <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" />,
+    download: (
+      <>
+        <path d="M12 4v11" />
+        <path d="m7 10 5 5 5-5" />
+        <path d="M5 20h14" />
+      </>
+    ),
     "arrow-right": (
       <>
         <path d="M4 12h16" />
@@ -1293,6 +1300,23 @@ function PortfolioPage() {
 }
 
 // ── Project detail ────────────────────────────────────────────────────
+// Portfolio PDF for one project (made by tools/make-pdfs.mjs → public/pdf)
+function PdfButton(props) {
+  const p = getProject(props.slug);
+  return (
+    <Show when={p}>
+      <a
+        href={`/pdf/${p.slug}.pdf`}
+        download={`Dfabrio Studio - ${p.title}.pdf`}
+        class="pdf-btn"
+        title={`Download the ${p.title} portfolio as a PDF`}
+      >
+        <Icon name="download" size={16} /> Download PDF
+      </a>
+    </Show>
+  );
+}
+
 function ProjectPage(props) {
   const project = getProject(props.slug);
   if (!project) return <NotFound />;
@@ -1310,9 +1334,12 @@ function ProjectPage(props) {
   return (
     <main class="page route project">
       <header class="project__head">
-        <a href={`/portfolio?group=${project.group}`} class="back" onClick={onLinkClick} use:reveal>
-          <Icon name="arrow-left" size={16} /> {getGroup(project.group)?.label ?? "Portfolio"}
-        </a>
+        <div class="page-bar" use:reveal>
+          <a href={`/portfolio?group=${project.group}`} class="back" onClick={onLinkClick}>
+            <Icon name="arrow-left" size={16} /> {getGroup(project.group)?.label ?? "Portfolio"}
+          </a>
+          <PdfButton slug={project.slug} />
+        </div>
         <h1 class="project__title" use:reveal={60}>
           {project.title}
         </h1>
@@ -1458,9 +1485,12 @@ function StoryPage(props) {
   return (
     <main class="page route story">
       <header class="story__head wrap">
-        <a href="/portfolio#process" class="back" onClick={onLinkClick} use:reveal>
-          <Icon name="arrow-left" size={16} /> Sketch to production
-        </a>
+        <div class="page-bar" use:reveal>
+          <a href="/portfolio#process" class="back" onClick={onLinkClick}>
+            <Icon name="arrow-left" size={16} /> Sketch to production
+          </a>
+          <PdfButton slug={story.project} />
+        </div>
         <p class="story__kicker" use:reveal={40}>
           {pad2(index + 1)} / {pad2(processStories.length)} · {story.kicker} · {story.year}
         </p>
@@ -1725,9 +1755,12 @@ function CaseStudyPage(props) {
   return (
     <main class="page route cs">
       <header class="cs-hero">
-        <a href="/case-studies" class="back" onClick={onLinkClick} use:reveal>
-          <Icon name="arrow-left" size={16} /> Case studies
-        </a>
+        <div class="page-bar" use:reveal>
+          <a href="/case-studies" class="back" onClick={onLinkClick}>
+            <Icon name="arrow-left" size={16} /> Case studies
+          </a>
+          <PdfButton slug={c.project} />
+        </div>
         <p class="cs-hero__num" use:reveal={40}>
           Case study {c.number}
         </p>

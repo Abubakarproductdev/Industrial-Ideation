@@ -2629,3 +2629,47 @@ html[data-theme="dark"] {
 [data-theme="dark"] .footer {
   border-top: 1px solid var(--line);
 }
+
+/* ── Back link + PDF download bar ───────────────────────────────────── */
+.page-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.page-bar .back {
+  margin-bottom: 0;
+}
+.story__head .page-bar {
+  margin-bottom: clamp(24px, 3vw, 40px);
+}
+.pdf-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  transition:
+    background-color 0.3s var(--ease-quart),
+    border-color 0.3s,
+    color 0.3s;
+}
+.pdf-btn svg {
+  color: var(--accent);
+  transition: color 0.3s;
+}
+.pdf-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+.pdf-btn:hover svg {
+  color: #fff;
+}
