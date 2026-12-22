@@ -14,7 +14,7 @@
 
   /* Warm orange. Text on top of it is dark (--on-accent), and small labels
      on a light page use --label, because orange that small is hard to read. */
-  --accent: #f78201;
+  --accent: #f06a30;
   --on-accent: #14181f;
   --label: var(--muted);
 
