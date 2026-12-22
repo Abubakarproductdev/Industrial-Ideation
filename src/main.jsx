@@ -12,10 +12,9 @@ import {
   onMount,
   splitProps,
 } from "solid-js";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "@studio-freight/lenis";
 import {
+  altFor,
   approachSteps,
   categories,
   categoryLabel,
@@ -31,14 +30,12 @@ import {
   productGroups,
   projects,
   reviews,
-  services,
 } from "./data.js";
+import { getService, services, servicesFor } from "./services.js";
 import { caseStudies, getCaseStudy } from "./caseStudies.js";
 import { getProcessStory, processStories } from "./processStories.js";
 import { BRAND, NOT_FOUND, SITE, abs, getSeo } from "./seo.js";
 import "./styles.css";
-
-gsap.registerPlugin(ScrollTrigger);
 
 const reducedMotion = window.matchMedia(
   "(prefers-reduced-motion: reduce)",
@@ -46,10 +43,12 @@ const reducedMotion = window.matchMedia(
 
 const asset = (path) => encodeURI(path);
 
-// Studio images ship with a 1200px copy for grids (see tools/studio)
+// Studio images ship with a 1200px copy for grids; "-tall" ones are 1800px
+// wide, the rest 2400px
+const isTall = (path) => /-tall\.jpg$/.test(path);
 const srcSet = (path) =>
   path.startsWith("/studio/")
-    ? `${path.replace(/\.jpg$/, "-1200.jpg")} 1200w, ${path} 2400w`
+    ? `${path.replace(/\.jpg$/, "-1200.jpg")} 1200w, ${path} ${isTall(path) ? 1800 : 2400}w`
     : undefined;
 
 // ── Smooth scroll ─────────────────────────────────────────────────────
@@ -66,12 +65,12 @@ const lenis = reducedMotion
       __experimental__naiveDimensions: true,
     });
 
-const lenisTick = (time) => lenis.raf(time * 1000);
-if (lenis) {
-  lenis.on("scroll", ScrollTrigger.update);
-  gsap.ticker.add(lenisTick);
-  gsap.ticker.lagSmoothing(0);
-}
+let lenisFrame;
+const lenisTick = (time) => {
+  lenis.raf(time);
+  lenisFrame = requestAnimationFrame(lenisTick);
+};
+if (lenis) lenisFrame = requestAnimationFrame(lenisTick);
 
 function scrollToY(y, smooth = false) {
   if (lenis) lenis.scrollTo(y, { immediate: !smooth, force: true });
@@ -81,7 +80,9 @@ function scrollToY(y, smooth = false) {
 function scrollToHash(hash) {
   const el = document.querySelector(hash);
   if (!el) return;
-  if (lenis) lenis.scrollTo(el, { offset: -24 });
+  // stop below the fixed header (or wherever the element's CSS asks)
+  const offset = -(parseFloat(getComputedStyle(el).scrollMarginTop) || 88);
+  if (lenis) lenis.scrollTo(el, { offset });
   else el.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
 }
 
@@ -170,15 +171,6 @@ function reveal(el, value) {
   }
   revealObserver.observe(el);
   onCleanup(() => revealObserver.unobserve(el));
-}
-
-// gsap.context scoped to a root element, reverted when the component unmounts
-function useGsap(getRoot, setup) {
-  onMount(() => {
-    if (reducedMotion) return;
-    const ctx = gsap.context(setup, getRoot());
-    onCleanup(() => ctx.revert());
-  });
 }
 
 // ── Icons ─────────────────────────────────────────────────────────────
@@ -270,17 +262,18 @@ function Icon(props) {
   );
 }
 
-// Dfabrio mark, built from /public/logos/png-logo.png by tools/make_logos.py.
-// On dark panels (menu, footer) it is the full-colour image with a white bar.
-// The header blends with the page (difference), which would turn the orange
-// D blue, so there the bar is a one-colour mask in the blended header and the
-// D is drawn on top in an unblended copy of the header (part="d").
+// Dfabrio mark, built from /public/logos/png-logo.png by tools/make_logos.py:
+// black bar + orange D, or a white bar on dark backgrounds (light).
 function LogoMark(props) {
-  if (props.light)
-    return <img class="logo-mark" src="/logos/dfabrio-mark-light.png" alt="" width="215" height="240" />;
-  if (props.part === "d")
-    return <img class="logo-mark" src="/logos/dfabrio-mark-d.png" alt="" width="215" height="240" />;
-  return <span class="logo-mark logo-mark--mask" aria-hidden="true" />;
+  return (
+    <img
+      class="logo-mark"
+      src={props.light ? "/logos/dfabrio-mark-light.png" : "/logos/dfabrio-mark.png"}
+      alt=""
+      width="215"
+      height="240"
+    />
+  );
 }
 
 const mailto = (subject = "Project enquiry") =>
@@ -348,6 +341,10 @@ function App() {
     const m = route().path.match(/^\/portfolio\/process\/([^/]+)$/);
     return m ? decodeURIComponent(m[1]) : null;
   });
+  const serviceSlug = createMemo(() => {
+    const m = route().path.match(/^\/services\/([^/]+)$/);
+    return m ? decodeURIComponent(m[1]) : null;
+  });
   const projectSlug = createMemo(() => {
     const m = route().path.match(/^\/portfolio\/([^/]+)$/);
     return m ? decodeURIComponent(m[1]) : null;
@@ -360,7 +357,7 @@ function App() {
     if (target) navigate(target, { replace: true });
   });
 
-  // New page → top of page (or #hash), then recalc scroll triggers
+  // New page → top of page (or #hash)
   createEffect(
     on(
       () => route().path,
@@ -370,7 +367,6 @@ function App() {
           const hash = route().hash;
           if (hash) scrollToHash(hash);
           else scrollToY(0);
-          ScrollTrigger.refresh();
         });
       },
       { defer: true },
@@ -378,8 +374,6 @@ function App() {
   );
 
   createEffect(() => applySeo(route().path));
-
-  window.addEventListener("load", () => ScrollTrigger.refresh());
 
   return (
     <>
@@ -397,6 +391,13 @@ function App() {
         </Match>
         <Match when={projectSlug()} keyed>
           {(slug) => <ProjectPage slug={slug} />}
+        </Match>
+        <Match when={route().path === "/services"}>
+          <ServicesPage />
+        </Match>
+        {/* old project URLs under /services/ redirect; the rest are real pages */}
+        <Match when={!legacyRedirect(route().path, route().search) && serviceSlug()} keyed>
+          {(slug) => <ServicePage slug={slug} />}
         </Match>
         <Match when={route().path === "/case-studies"}>
           <CaseStudiesPage />
@@ -435,13 +436,39 @@ function toggleTheme() {
 }
 
 // ── Header + menu ─────────────────────────────────────────────────────
+const menuItems = [
+  { href: "/", label: "Home" },
+  { href: "/portfolio", label: "Portfolio" },
+  { href: "/services", label: "Services" },
+  { href: "/case-studies", label: "Case Studies" },
+  { href: "/approach", label: "Process" },
+  { href: "/contact", label: "Contact" },
+];
+// The current page, or any page below it (/services/prototyping → Services)
+const isCurrent = (href) =>
+  href === "/" ? route().path === "/" : route().path === href || route().path.startsWith(`${href}/`);
+
 function Header(props) {
-  return [
+  return (
     <header class="site-header">
-      <Link href="/" class="wordmark" aria-label="Dfabrio — home">
-        <LogoMark />
+      <Link href="/" class="wordmark" aria-label="Dfabrio home">
+        <LogoMark light={theme() === "dark"} />
         Dfabrio
       </Link>
+      <nav class="site-nav" aria-label="Primary">
+        <For each={menuItems.slice(1, -1)}>
+          {(item) => (
+            <Link
+              href={item.href}
+              class="site-nav__link"
+              classList={{ "is-current": isCurrent(item.href) }}
+              aria-current={isCurrent(item.href) ? "page" : undefined}
+            >
+              {item.label}
+            </Link>
+          )}
+        </For>
+      </nav>
       <div class="site-header__actions">
         <button
           type="button"
@@ -452,9 +479,12 @@ function Header(props) {
         >
           <Icon name={theme() === "dark" ? "sun" : "moon"} size={20} />
         </button>
+        <Link href="/contact" class="btn btn--small site-header__cta">
+          Start a project
+        </Link>
         <button
           type="button"
-          class="icon-btn"
+          class="icon-btn icon-btn--menu"
           aria-label="Open menu"
           aria-expanded={props.menuOpen}
           aria-controls="site-menu"
@@ -463,22 +493,9 @@ function Header(props) {
           <Icon name="menu" size={22} />
         </button>
       </div>
-    </header>,
-    <div class="site-header site-header--accent" aria-hidden="true">
-      <span class="wordmark">
-        <LogoMark part="d" />
-      </span>
-    </div>,
-  ];
+    </header>
+  );
 }
-
-const menuItems = [
-  { href: "/", label: "Home" },
-  { href: "/portfolio", label: "Portfolio" },
-  { href: "/case-studies", label: "Case Studies" },
-  { href: "/approach", label: "Our Approach" },
-  { href: "/contact", label: "Contact" },
-];
 
 function Menu(props) {
   let panel;
@@ -548,13 +565,13 @@ function Menu(props) {
           <Icon name="close" size={22} />
         </button>
       </div>
-      <nav class="menu__nav" aria-label="Primary">
+      <nav class="menu__nav" aria-label="Menu">
         <For each={menuItems}>
           {(item, i) => (
             <Link
               href={item.href}
               class="menu__link"
-              classList={{ "is-current": route().path === item.href }}
+              classList={{ "is-current": isCurrent(item.href) }}
               style={{ "--i": i() }}
               onClick={props.onClose}
             >
@@ -593,7 +610,7 @@ function Home() {
         <section class="work work--home" id="work">
           <div class="work__bleed">
             <div class="work__bar">
-              <h2 class="work__title">Featured Work</h2>
+              <h2 class="h2">Selected work</h2>
               <Link href="/portfolio" class="work__all">
                 All projects <span class="work__count">{projects.length}</span>
                 <Icon name="arrow-right" size={14} />
@@ -602,9 +619,9 @@ function Home() {
             <HomeRows />
           </div>
         </section>
+        <Services />
         <ProcessBand />
         <About />
-        <Services />
         <Reviews />
         <ContactCta />
       </div>
@@ -613,113 +630,23 @@ function Home() {
 }
 
 function TitleSection() {
-  let root;
-  let l1;
-  let l2;
-  let rule;
-  let tag;
-  let steps;
-
-  useGsap(
-    () => root,
-    () => {
-      // Blur-in on page load (the heading is the first thing on the page)
-      gsap.fromTo(
-        [l1, l2],
-        { opacity: 0, filter: "blur(22px)", y: 60 },
-        {
-          opacity: 1,
-          filter: "blur(0px)",
-          y: 0,
-          duration: 1.4,
-          delay: 0.15,
-          ease: "expo.out",
-          stagger: 0.12,
-        },
-      );
-
-      // Tagline: a hairline draws out, the first line rises in letter by
-      // letter, then the process steps blur in one after another. It stays
-      // put afterwards.
-      const finalText = tag.textContent.trim();
-      tag.setAttribute("aria-label", finalText);
-      tag.textContent = "";
-      const chars = [];
-      finalText.split(" ").forEach((word, wi) => {
-        if (wi) tag.append(" ");
-        const w = document.createElement("span");
-        w.className = "title__word";
-        w.setAttribute("aria-hidden", "true");
-        for (const c of word) {
-          const ch = document.createElement("span");
-          ch.className = "title__char";
-          ch.textContent = c;
-          w.append(ch);
-          chars.push(ch);
-        }
-        tag.append(w);
-      });
-
-      const tl = gsap.timeline({ delay: 0.7 });
-      tl.fromTo(rule, { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "expo.inOut" })
-        .set(tag, { opacity: 1 }, "-=0.4")
-        .fromTo(
-          chars,
-          { opacity: 0, yPercent: 70, filter: "blur(6px)" },
-          {
-            opacity: 1,
-            yPercent: 0,
-            filter: "blur(0px)",
-            duration: 0.8,
-            ease: "expo.out",
-            stagger: 0.022,
-            clearProps: "filter",
-          },
-          "<",
-        )
-        .fromTo(
-          steps.children,
-          { opacity: 0, filter: "blur(8px)", y: 10 },
-          {
-            opacity: 1,
-            filter: "blur(0px)",
-            y: 0,
-            duration: 0.9,
-            ease: "expo.out",
-            stagger: 0.09,
-            clearProps: "filter",
-          },
-          "-=0.45",
-        );
-
-      // Words drift apart while scrolling past
-      const st = { trigger: root, start: "top top", end: "bottom top", scrub: 0.6 };
-      gsap.to(l1, { xPercent: -22, yPercent: -40, ease: "none", scrollTrigger: st });
-      gsap.to(l2, { xPercent: 30, yPercent: -10, ease: "none", scrollTrigger: st });
-    },
-  );
-
   return (
-    <section class="title" ref={root}>
-      <div class="title__inner">
-        <h1 class="title__h">
-          <span class="title__line" ref={l1}>
-            D<span class="title__mark">Fab</span>rio
-          </span>{" "}
-          <span class="title__line" ref={l2}>
-            Studio
-          </span>
-        </h1>
-        <p class="title__lede">
-          <span class="title__rule" ref={rule} aria-hidden="true" />
-          <span class="title__tag" ref={tag}>
-            Consumer product design &amp; engineering
-          </span>
-          <span class="title__steps" ref={steps}>
-            <span>Sketch</span> <span>3D print</span> <span>Prototype</span>{" "}
-            <span>DFM</span> <span>Injection moulding</span>
-          </span>
-        </p>
+    <section class="hero">
+      <h1 class="hero__title">
+        Industrial design for products that are <span class="hero__accent">ready to be made</span>
+      </h1>
+      <p class="hero__lede">
+        Dfabrio is a product design and engineering studio for startups and consumer brands. We take products from{" "}
+        <strong>first sketch</strong> to <strong>working prototype</strong> and{" "}
+        <strong>production-ready files</strong>.
+      </p>
+      <div class="btn-row hero__actions">
+        <Link href="/contact" class="btn">
+          Start a project
+        </Link>
+        <Link href="/portfolio" class="btn btn--line">
+          See our work
+        </Link>
       </div>
     </section>
   );
@@ -755,29 +682,150 @@ function About() {
   );
 }
 
+function ServiceCards(props) {
+  return (
+    <ol class="services__grid">
+      <For each={props.items ?? services}>
+        {(s, i) => (
+          <li use:reveal={(i() % 3) * 80}>
+            <a href={`/services/${s.slug}`} class="service" onClick={onLinkClick}>
+              <span class="service__n">{pad2(services.indexOf(s) + 1)}</span>
+              <h3 class="service__title">{s.title}</h3>
+              <p>{s.text}</p>
+              <Icon name="arrow-right" size={18} class="service__arrow" />
+            </a>
+          </li>
+        )}
+      </For>
+    </ol>
+  );
+}
+
 function Services() {
   return (
-    <section class="section services" id="services">
+    <section class="band services" id="services">
       <div class="section__head">
         <h2 class="h2" use:reveal>
-          What we do
+          Product design and engineering services
         </h2>
         <p class="muted" use:reveal={80}>
           One studio from first sketch to factory floor.
         </p>
       </div>
-      <ol class="services__grid">
-        <For each={services}>
-          {(s, i) => (
-            <li class="service" use:reveal={(i() % 3) * 80}>
-              <span class="service__n">{pad2(i() + 1)}</span>
-              <h3 class="service__title">{s.title}</h3>
-              <p>{s.text}</p>
-            </li>
-          )}
-        </For>
-      </ol>
+      <ServiceCards />
     </section>
+  );
+}
+
+// ── Services: overview and one page per service ───────────────────────
+function ServicesPage() {
+  return (
+    <main class="page route">
+      <section class="page-head">
+        <h1 class="h1" use:reveal>
+          Product design and engineering services
+        </h1>
+        <p class="lede" use:reveal={80}>
+          Use us for the whole journey or for the one stage you need help with. Every service is planned around the
+          same goal: a product that can be manufactured.
+        </p>
+      </section>
+      <section class="section section--tight">
+        <ServiceCards />
+      </section>
+      <ContactCta />
+    </main>
+  );
+}
+
+function ServicePage(props) {
+  const s = getService(props.slug);
+  if (!s) return <NotFound />;
+  const work = s.projects.map(getProject).filter(Boolean);
+  const study = s.caseStudy && getCaseStudy(s.caseStudy);
+  return (
+    <main class="page route service-page">
+      <section class="page-head">
+        <a href="/services" class="back" onClick={onLinkClick} use:reveal>
+          <Icon name="arrow-left" size={16} /> Services
+        </a>
+        <h1 class="h1" use:reveal={40}>
+          {s.h1}
+        </h1>
+        <p class="lede" use:reveal={80}>
+          {s.intro}
+        </p>
+        <div class="btn-row" use:reveal={120}>
+          <Link href="/contact" class="btn">
+            Start a project
+          </Link>
+          <Link href="/portfolio" class="btn btn--line">
+            See our work
+          </Link>
+        </div>
+      </section>
+
+      <section class="section section--tight service-page__work" aria-label="Related work">
+        <div class="cards">
+          <For each={work}>{(p, i) => <Card project={p} eager delay={i() * 60} />}</For>
+        </div>
+      </section>
+
+      <section class="band">
+        <div class="section__head">
+          <h2 class="h2" use:reveal>
+            What is included
+          </h2>
+        </div>
+        <ul class="includes">
+          <For each={s.includes}>
+            {([title, text], i) => (
+              <li class="includes__item" use:reveal={(i() % 2) * 80}>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </li>
+            )}
+          </For>
+        </ul>
+      </section>
+
+      <section class="section contact__grid">
+        <div use:reveal>
+          <h2 class="h2">What you receive</h2>
+          <ul class="ticks">
+            <For each={s.deliverables}>{(d) => <li>{d}</li>}</For>
+          </ul>
+          <Show when={study}>
+            <Link href={`/case-studies/${study.slug}`} class="link-under">
+              Read the {study.title} case study <Icon name="arrow-right" size={16} />
+            </Link>
+          </Show>
+        </div>
+        <div use:reveal={100}>
+          <h2 class="h2">Questions</h2>
+          <div class="faq">
+            <For each={s.faqs}>
+              {([q, a]) => (
+                <details class="faq__item">
+                  <summary>{q}</summary>
+                  <p>{a}</p>
+                </details>
+              )}
+            </For>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--flush">
+        <div class="section__head">
+          <h2 class="h2" use:reveal>
+            Other services
+          </h2>
+        </div>
+        <ServiceCards items={services.filter((x) => x !== s)} />
+      </section>
+      <ContactCta />
+    </main>
   );
 }
 
@@ -815,16 +863,19 @@ function Reviews() {
 
 function ContactCta() {
   return (
-    <section class="section cta contact-cta" id="contact">
-      <p class="muted" use:reveal>
-        Have a product in mind? Let's talk.
+    <section class="cta-panel" id="contact">
+      <h2 class="cta-panel__title" use:reveal>
+        Have a product in mind? Let's make it.
+      </h2>
+      <p use:reveal={60}>
+        Tell us where you are now, even if it is only a sketch. We reply with next steps and an estimate.
       </p>
-      <a href={mailto()} class="cta__link cta__link--email" use:reveal={80}>
-        {contact.email} <Icon name="arrow-right" size={40} />
-      </a>
-      <div class="contact-cta__more" use:reveal={140}>
-        <Link href="/contact" class="link-under">
-          How we start a project <Icon name="arrow-right" size={16} />
+      <div class="btn-row" use:reveal={120}>
+        <a href={mailto()} class="btn btn--ink">
+          {contact.email}
+        </a>
+        <Link href="/contact" class="btn btn--line-ink">
+          How we start a project
         </Link>
       </div>
     </section>
@@ -836,7 +887,7 @@ function ContactPage() {
     <main class="page route contact">
       <section class="page-head">
         <h1 class="h1" use:reveal>
-          Start a project
+          Start a product design project
         </h1>
         <p class="lede" use:reveal={80}>
           Tell us about the product you want to make. Whether it's a sketch on a
@@ -992,7 +1043,7 @@ function Tile(props) {
           srcset={srcSet(p.cover)}
           sizes={props.sizes ?? "(max-width: 799px) 100vw, 50vw"}
           src={asset(p.cover)}
-          alt={`${p.title} — ${p.discipline}`}
+          alt={altFor(p.cover, p)}
           loading={props.eager ? "eager" : "lazy"}
           decoding="async"
           style={p.focus ? { "object-position": p.focus } : undefined}
@@ -1022,12 +1073,13 @@ function Tile(props) {
 // shows on hover. Products on an even studio backdrop are shown whole on
 // that colour; wide photos are shown whole over a soft blurred copy; the
 // rest fill the frame.
-const cardFit = (p) => (p.plate ? "plate" : p.ar > 1.35 ? "blur" : "cover");
+const cardFit = (p) => (p.card ? "cover" : p.plate ? "plate" : p.ar > 1.35 ? "blur" : "cover");
 const smallSrc = (path) => (path.startsWith("/studio/") ? path.replace(/\.jpg$/, "-1200.jpg") : path);
 
 function Card(props) {
   const p = props.project;
   const fit = cardFit(p);
+  const image = p.card ?? p.cover;
   return (
     <a
       href={`/portfolio/${p.slug}`}
@@ -1043,10 +1095,10 @@ function Card(props) {
         </Show>
         <img
           class="card__img"
-          srcset={srcSet(p.cover)}
+          srcset={srcSet(image)}
           sizes="(max-width: 720px) 50vw, (max-width: 1400px) 33vw, 460px"
-          src={asset(p.cover)}
-          alt={p.title}
+          src={asset(image)}
+          alt={altFor(image, p)}
           loading={props.eager ? "eager" : "lazy"}
           decoding="async"
           style={p.focus ? { "object-position": p.focus } : undefined}
@@ -1218,11 +1270,11 @@ function PortfolioPage() {
     <main class="page route portfolio">
       <header class="portfolio__head wrap">
         <h1 class="portfolio__title" use:reveal>
-          Portfolio
+          Product design portfolio
         </h1>
         <p class="portfolio__lede" use:reveal={60}>
-          {projects.length} products, grouped by what they are — plus three shown from first sketch to the
-          finished product.
+          {projects.length} consumer products, from grooming tools and car accessories to packaging, with three shown
+          from first sketch to finished product.
         </p>
       </header>
 
@@ -1330,6 +1382,13 @@ function ProjectPage(props) {
   const [lightbox, setLightbox] = createSignal(-1);
   const open = (src) => setLightbox(viewable.indexOf(src));
   const story = project.story ? getProcessStory(project.story) : null;
+  // Landscape images span the page; portraits sit two or three to a row.
+  // Older galleries (no "-tall" files) keep their one wide, two small rhythm.
+  const talls = gallery.filter(isTall).length;
+  const galleryClass = (src, i) => ({
+    "is-wide": talls ? !isTall(src) : i % 3 === 0,
+    "is-third": isTall(src) && talls === 3,
+  });
 
   return (
     <main class="page route project">
@@ -1350,7 +1409,14 @@ function ProjectPage(props) {
 
       <figure class="project__cover" use:reveal>
         <button type="button" class="zoom" onClick={() => open(project.cover)} aria-label="View image full screen">
-          <img src={asset(project.cover)} alt={project.title} decoding="async" />
+          <img
+            srcset={srcSet(project.cover)}
+            sizes="(max-width: 1440px) 100vw, 1440px"
+            src={asset(project.cover)}
+            alt={altFor(project.cover, project)}
+            fetchpriority="high"
+            decoding="async"
+          />
         </button>
       </figure>
 
@@ -1394,12 +1460,19 @@ function ProjectPage(props) {
         <section class="gallery">
           <For each={gallery}>
             {(src, i) => (
-              <figure class="gallery__item" classList={{ "is-wide": i() % 3 === 0 }} use:reveal={(i() % 2) * 80}>
+              <figure class="gallery__item" classList={galleryClass(src, i())} use:reveal={(i() % 2) * 80}>
                 <Show
                   when={isVideo(src)}
                   fallback={
                     <button type="button" class="zoom" onClick={() => open(src)} aria-label="View image full screen">
-                      <img src={asset(src)} alt={`${project.title} — view ${i() + 2}`} loading="lazy" decoding="async" />
+                      <img
+                        srcset={srcSet(src)}
+                        sizes={isTall(src) ? "(max-width: 720px) 100vw, 50vw" : "(max-width: 1440px) 100vw, 1440px"}
+                        src={asset(src)}
+                        alt={altFor(src, project, i() + 2)}
+                        loading="lazy"
+                        decoding="async"
+                      />
                     </button>
                   }
                 >
@@ -1427,6 +1500,21 @@ function ProjectPage(props) {
           </For>
         </section>
       </Show>
+
+      <section class="section project__services">
+        <h2 class="case__label" use:reveal>
+          Services on this project
+        </h2>
+        <div class="pills" use:reveal={60}>
+          <For each={servicesFor(project)}>
+            {(s) => (
+              <Link href={`/services/${s.slug}`} class="btn btn--line">
+                {s.title}
+              </Link>
+            )}
+          </For>
+        </div>
+      </section>
 
       <Link href={`/portfolio/${next.slug}`} class="next">
         <span class="next__label">Next project</span>
@@ -1709,7 +1797,7 @@ function CaseStudiesPage() {
     <main class="page route">
       <section class="page-head">
         <h1 class="h1" use:reveal>
-          Case Studies
+          Product design case studies
         </h1>
         <p class="lede" use:reveal={80}>
           Three projects told end to end — from the first client meeting and
@@ -1887,7 +1975,7 @@ function ApproachPage() {
     <main class="page route approach">
       <section class="page-head">
         <h1 class="h1" use:reveal>
-          Our Approach
+          Our product development process
         </h1>
         <p class="lede" use:reveal={80}>
           From the first sketch to the production line. Every product we design
@@ -1933,14 +2021,7 @@ function ApproachPage() {
         </div>
       </section>
 
-      <section class="section cta">
-        <p class="muted" use:reveal>
-          See it in practice
-        </p>
-        <a href="/portfolio" class="cta__link" onClick={onLinkClick} use:reveal={80}>
-          View the portfolio <Icon name="arrow-right" size={40} />
-        </a>
-      </section>
+      <ContactCta />
     </main>
   );
 }
@@ -1963,7 +2044,7 @@ function Footer() {
     <footer class="footer">
       <div class="footer__top">
         <div class="footer__brand">
-          <Link href="/" class="footer__logo" aria-label="Dfabrio — home">
+          <Link href="/" class="footer__logo" aria-label="Dfabrio home">
             <LogoMark light />
             <span>Dfabrio</span>
           </Link>
@@ -1984,6 +2065,15 @@ function Footer() {
             )}
           </For>
         </nav>
+        <nav class="footer__nav" aria-label="Services">
+          <For each={services}>
+            {(s) => (
+              <Link href={`/services/${s.slug}`} class="footer__link">
+                {s.title}
+              </Link>
+            )}
+          </For>
+        </nav>
         <Show when={socialLinks().length}>
           <div class="social">
             <For each={socialLinks()}>
@@ -1996,6 +2086,9 @@ function Footer() {
           </div>
         </Show>
       </div>
+      <p class="footer__sign" aria-hidden="true">
+        D<span>fab</span>rio
+      </p>
       <div class="footer__bottom">
         <p>© {new Date().getFullYear()} Dfabrio Studio. All rights reserved.</p>
         <button type="button" class="footer__top-btn" onClick={() => scrollToY(0, true)}>
@@ -2015,9 +2108,8 @@ const dispose = render(() => <App />, root);
 if (import.meta.hot) {
   import.meta.hot.dispose(() => {
     dispose();
-    ScrollTrigger.getAll().forEach((t) => t.kill());
     if (lenis) {
-      gsap.ticker.remove(lenisTick);
+      cancelAnimationFrame(lenisFrame);
       lenis.destroy();
     }
   });

@@ -20,8 +20,7 @@
     { "source": "/services/marker", "destination": "/portfolio/retractable-marker", "permanent": true },
     { "source": "/services/spampackaging", "destination": "/portfolio/spam-packaging", "permanent": true },
     { "source": "/services/trimmer", "destination": "/portfolio/autofade-trimmer", "permanent": true },
-    { "source": "/services/waterbottlesleeves", "destination": "/portfolio/water-bottle-sleeves", "permanent": true },
-    { "source": "/services/:any", "destination": "/portfolio", "permanent": true }
+    { "source": "/services/waterbottlesleeves", "destination": "/portfolio/water-bottle-sleeves", "permanent": true }
   ],
   "headers": [
     {

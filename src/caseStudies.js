@@ -125,7 +125,7 @@ export const caseStudies = [
     title: "AutoFade Trimmer",
     summary:
       "A handheld trimmer that sets its own cutting length from a distance sensor — engineered from napkin sketch to a dual-motor prototype and mould-ready housing.",
-    cover: "/studio/trimmer-1.jpg",
+    cover: "/studio/autofade-hair-trimmer-hero.jpg",
     coverAr: 1.78,
     project: "autofade-trimmer",
     facts: [
@@ -190,8 +190,8 @@ export const caseStudies = [
           "Vibration was reduced with tighter motor mounts and a small isolating pad; blade wobble was solved by tightening the alignment between carriage and guide rails. Each fix was proven on the bench before moving on.",
         ],
         image: {
-          src: "/studio/trimmer-2.jpg",
-          caption: "Assembled prototype form — blade carriage and housing.",
+          src: "/studio/trimmer-1.jpg",
+          caption: "Exploded view: motor, blade carriage, housing halves, display and board.",
           ar: 1.78,
         },
       },
@@ -220,8 +220,8 @@ export const caseStudies = [
           "Just as importantly, they have answers: which parts to buy, which to mould, and what the remaining engineering risks are.",
         ],
         image: {
-          src: "/studio/trimmer-3.jpg",
-          caption: "Final housing form.",
+          src: "/studio/autofade-hair-trimmer-side-dark.jpg",
+          caption: "Product visual of the final housing form.",
           ar: 1.78,
         },
       },
@@ -235,7 +235,7 @@ export const caseStudies = [
     title: "Capless Marker",
     summary:
       "A marker that seals itself — no cap to lose, no dried-out tip. From the first client meeting to a sealed shutter mechanism ready for high-volume moulding.",
-    cover: "/studio/marker-2.jpg",
+    cover: "/studio/retractable-marker-hero.jpg",
     coverAr: 1.78,
     project: "retractable-marker",
     facts: [

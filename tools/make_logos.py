@@ -26,7 +26,7 @@ W, H = mark.size
 alpha = mark.getchannel("A")
 cols = [max(alpha.crop((x, 0, x + 1, H)).getdata()) for x in range(W)]
 gap = next(x for x in range(1, W) if cols[x] < 10)  # first empty column after the bar
-ORANGE = (231, 93, 22)
+ORANGE = (240, 106, 48)  # = --accent in src/styles.css
 left = Image.new("L", mark.size, 0)
 left.paste(alpha.crop((0, 0, gap, H)), (0, 0))
 right = Image.new("L", mark.size, 0)

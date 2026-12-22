@@ -17,6 +17,29 @@ export const categories = [
   { id: "prototype", label: "Prototyping" },
 ];
 
+// Descriptive alt text, written for people using screen readers and for
+// image search. Images not listed here fall back to the project title.
+const imageAlt = {
+  "/studio/autofade-hair-trimmer-hero.jpg": "Cordless hair trimmer with a faceted graphite body and exposed steel blade head on a pale grey background",
+  "/studio/autofade-hair-trimmer-side-dark.jpg": "Side profile of the AutoFade hair trimmer lit by a narrow rim light on black",
+  "/studio/autofade-hair-trimmer-in-hand-tall.jpg": "Hand holding the AutoFade hair trimmer, blade head pointing up",
+  "/studio/autofade-hair-trimmer-blade-detail-tall.jpg": "Close-up of the trimmer's steel blade, pivot and linkage arm",
+  "/studio/autofade-hair-trimmer-top-view-tall.jpg": "Hair trimmer seen from above, showing the inset display window",
+  "/studio/trimmer-1.jpg": "Exploded view of the AutoFade trimmer: motor, blade carriage, housing halves, display and circuit board",
+  "/studio/retractable-marker-hero.jpg": "White retractable marker with a rounded barrel and charcoal felt tip on a pale lilac-grey background",
+  "/studio/retractable-marker-in-hand.jpg": "Hand drawing a short line on paper with the retractable marker",
+  "/studio/retractable-marker-tip-detail-tall.jpg": "Close-up of the marker's felt tip and tapered nose cone",
+  "/studio/retractable-marker-upright-tall.jpg": "Retractable marker standing upright against a dark background",
+  "/studio/retractable-marker-extended-retracted-tall.jpg": "Two markers side by side, one with the tip extended and one with the tip retracted",
+  "/studio/wall-mounted-oil-sprayer-hero.jpg": "Wall-mounted massage oil sprayer in satin aluminium with eight brass nozzles and a steel roller",
+  "/studio/wall-mounted-oil-sprayer-brass-nozzles.jpg": "Close-up of two recessed brass oil nozzles in a satin aluminium panel",
+  "/studio/wall-mounted-oil-sprayer-dark-tall.jpg": "Corner of the oil sprayer panel lit from the side against a dark wall",
+  "/studio/wall-mounted-oil-sprayer-in-use-tall.jpg": "Open hand held in front of the wall-mounted oil sprayer's nozzles",
+  "/studio/wall-mounted-oil-sprayer-roller-detail.jpg": "Close-up of the steel massage roller at the base of the oil sprayer",
+};
+export const altFor = (src, project, view) =>
+  imageAlt[src] ?? `${project.title}, ${project.discipline.replace(" · ", " and ").toLowerCase()}${view ? ` (view ${view})` : ""}`;
+
 export const categoryLabel = (id) =>
   categories.find((c) => c.id === id)?.label ?? id;
 
@@ -94,8 +117,15 @@ export const projects = [
     tag: "product",
     description:
       "A handheld trimmer that automatically adjusts cutting length using a distance-based system for consistent hair fading.",
-    cover: "/studio/trimmer-1.jpg",
-    media: ["/studio/trimmer-1.jpg", "/studio/trimmer-2.jpg", "/studio/trimmer-3.jpg"],
+    cover: "/studio/autofade-hair-trimmer-hero.jpg",
+    media: [
+      "/studio/autofade-hair-trimmer-hero.jpg",
+      "/studio/autofade-hair-trimmer-side-dark.jpg",
+      "/studio/autofade-hair-trimmer-in-hand-tall.jpg",
+      "/studio/autofade-hair-trimmer-blade-detail-tall.jpg",
+      "/studio/autofade-hair-trimmer-top-view-tall.jpg",
+      "/studio/trimmer-1.jpg", // exploded view
+    ],
     caseStudy: [
       { title: "Project Goal", content: "Design a handheld trimmer that automatically adjusts cutting length using a distance-based system to assist in consistent hair fading." },
       { title: "Core Engineering Concept", list: ["Dual motor system", "Motor 1 → blade cutting", "Motor 2 → vertical blade adjustment", "Distance sensor feeds input to adjust blade height"] },
@@ -180,12 +210,13 @@ export const projects = [
     tag: "product",
     description:
       "A wall-mounted oil sprayer combining oil dispensing and massage in one ergonomic device, with a precision dispenser for controlled application.",
-    cover: "/OilMessager/untitled.10.png",
+    cover: "/studio/wall-mounted-oil-sprayer-hero.jpg",
     media: [
-      "/OilMessager/untitled.12.png",
-      "/OilMessager/untitled.10.png",
-      "/OilMessager/untitled.11.png",
-      "/studio/oil-1.jpg",
+      "/studio/wall-mounted-oil-sprayer-hero.jpg",
+      "/studio/wall-mounted-oil-sprayer-brass-nozzles.jpg",
+      "/studio/wall-mounted-oil-sprayer-dark-tall.jpg",
+      "/studio/wall-mounted-oil-sprayer-in-use-tall.jpg",
+      "/studio/wall-mounted-oil-sprayer-roller-detail.jpg",
     ],
     caseStudy: [
       { title: "Goal", content: "Combine oil dispensing and massage in one device." },
@@ -308,8 +339,14 @@ export const projects = [
     tag: "manufacturing",
     description:
       "A pressure-control learning tool — the tip retracts under excessive force, helping kids learn controlled writing pressure.",
-    cover: "/studio/marker-1.jpg",
-    media: ["/studio/marker-1.jpg", "/studio/marker-2.jpg"],
+    cover: "/studio/retractable-marker-hero.jpg",
+    media: [
+      "/studio/retractable-marker-hero.jpg",
+      "/studio/retractable-marker-in-hand.jpg",
+      "/studio/retractable-marker-tip-detail-tall.jpg",
+      "/studio/retractable-marker-upright-tall.jpg",
+      "/studio/retractable-marker-extended-retracted-tall.jpg",
+    ],
     caseStudy: [
       { title: "Project Goal", content: "A marker that helps kids learn controlled writing pressure using a retractable tip mechanism." },
       { title: "Core Innovation", list: ["Tip retracts slightly when excessive force is applied", "Encourages consistent, light pressure"] },
@@ -422,12 +459,12 @@ const tiles = {
   "boat-design": ["light", "wide", "3D Visualisation · Rendering"],
   "spam-packaging": ["light", "tall", "Packaging · Rendering"],
   greenhouse: ["dark", "wide", "Architecture · Rendering"],
-  "autofade-trimmer": ["dark", "wide", "Product Design · Mechanism"],
+  "autofade-trimmer": ["light", "wide", "Product Design · Mechanism"],
   "perfume-bottle": ["light", "tall", "Product Design · Glass"],
   "heated-hair-brush": ["light", "wide", "Product Design · Drawings"],
   "waterproof-trash-can": ["dark", "square", "Product Design · Automotive"],
   "seat-back-car-bin": ["light", "square", "Product Design · Automotive"],
-  "oil-massager": ["dark", "square", "Product Design · Mechanism"],
+  "oil-massager": ["light", "square", "Product Design · Mechanism"],
   "smart-infant-chair": ["light", "wide", "Product Design · Prototype"],
   "golf-putting-tool": ["dark", "wide", "Prototype · Drawings"],
   "window-clamp-arcaswiss": ["dark", "tall", "Prototype · 3D Printing"],
@@ -452,7 +489,7 @@ const covers = {
   "heated-hair-brush": [1.5, "#dad9d7"],
   "waterproof-trash-can": [1.22],
   "seat-back-car-bin": [1, "#fbf7f4"],
-  "oil-massager": [1.3, "#757575"],
+  "oil-massager": [1.33],
   "smart-infant-chair": [1.77],
   "golf-putting-tool": [2.25],
   "window-clamp-arcaswiss": [0.67],
@@ -465,10 +502,18 @@ const covers = {
   "wooden-powerbank": [1],
 };
 
+// Portfolio cards are 3:4 portraits; projects whose cover is a wide photo can
+// use one of their portrait images there instead.
+const cards = {
+  "autofade-trimmer": "/studio/autofade-hair-trimmer-top-view-tall.jpg",
+  "oil-massager": "/studio/wall-mounted-oil-sprayer-dark-tall.jpg",
+  "retractable-marker": "/studio/retractable-marker-extended-retracted-tall.jpg",
+};
+
 for (const p of projects) {
   const [tone, shape, discipline] = tiles[p.slug] ?? ["light", "square", categoryLabel(p.category)];
   const [ar = 1, plate] = covers[p.slug] ?? [];
-  Object.assign(p, { tone, shape, discipline, ar, plate: plate ?? p.plate, fit: plate ? "contain" : p.fit });
+  Object.assign(p, { tone, shape, discipline, ar, plate: plate ?? p.plate, fit: plate ? "contain" : p.fit, card: cards[p.slug] });
 }
 
 // ── Product categories (home + portfolio) ─────────────────────────────
@@ -550,34 +595,6 @@ export const homeRows = [
 ];
 
 export const getProject = (slug) => projects.find((p) => p.slug === slug);
-
-// ── Services (home page + contact page) ───────────────────────────────
-export const services = [
-  {
-    title: "Product Design",
-    text: "From a rough idea or brief to a resolved product: research, sketching, form development and ergonomics for consumer products.",
-  },
-  {
-    title: "Engineering & DFM",
-    text: "Production-minded CAD with wall thickness, draft, parting lines, snap-fits and tolerances engineered in from the start.",
-  },
-  {
-    title: "Prototyping",
-    text: "3D printed prototypes to test fit, mechanism, comfort and assembly, iterated until the product works in hand.",
-  },
-  {
-    title: "Injection Moulding Support",
-    text: "Mould-ready part design and a clear hand-over pack for your toolmaker: drawings, bill of materials and specifications.",
-  },
-  {
-    title: "3D Rendering & Animation",
-    text: "Photoreal Blender renders and product animation for launches, crowdfunding pages, investor decks and e-commerce listings.",
-  },
-  {
-    title: "Packaging Design",
-    text: "Structural and visual packaging concepts, rendered and ready for print and production.",
-  },
-];
 
 // ── Client reviews ────────────────────────────────────────────────────
 // Add REAL reviews only, e.g. copied from Fiverr / Upwork / client emails
@@ -678,8 +695,9 @@ export function legacyRedirect(path, search) {
   }
   const service = path.match(/^\/services\/([^/]+)$/);
   if (service) {
+    // only the previous site's slugs; other /services/ URLs are real pages
     const slug = legacyService[decodeURIComponent(service[1])];
-    return slug ? `/portfolio/${slug}` : "/portfolio";
+    if (slug) return `/portfolio/${slug}`;
   }
   return null;
 }

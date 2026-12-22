@@ -6,7 +6,8 @@
 //   • src/main.jsx        — keeps <head> in sync while people browse
 // Plain JS only (no DOM, no JSX), so Node can import it.
 // ─────────────────────────────────────────────────────────────────────
-import { categoryLabel, contact, faqs, getProject, productGroups, projects, services } from "./data.js";
+import { altFor, categoryLabel, contact, faqs, getProject, productGroups, projects } from "./data.js";
+import { getService, services, servicesFor } from "./services.js";
 import { caseStudies, getCaseStudy } from "./caseStudies.js";
 import { getProcessStory, processStories } from "./processStories.js";
 
@@ -14,6 +15,8 @@ import { getProcessStory, processStories } from "./processStories.js";
 // canonical, sitemap and share URL must use www too.
 export const SITE = "https://www.dfabrio.com";
 export const BRAND = "Dfabrio Studio";
+// Short form for page titles, so the search phrase has room (~60 characters)
+const T = "Dfabrio";
 const DEFAULT_IMAGE = "/og.jpg";
 
 const abs = (path) => SITE + encodeURI(path);
@@ -27,11 +30,40 @@ const esc = (s) =>
   String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 const ORG_ID = `${SITE}/#organization`;
-// Search-friendly name for each portfolio category (used in page titles)
+// Search-friendly name for each portfolio category (structured data)
 const KIND = {
-  manufacturing: "Manufacturing Design",
-  rendering: "3D Product Rendering",
-  prototype: "Product Prototype",
+  manufacturing: "Design for manufacturing",
+  rendering: "3D product rendering",
+  prototype: "Product design and prototyping",
+};
+// Search title and description for each project. Titles lead with what
+// people type into Google, not the project's nickname. Keep titles under
+// ~60 characters including " | Dfabrio", descriptions under ~155.
+const PROJECT_SEO = {
+  "boat-design": ["Boat Design Rendering: Leisure Boat ZD 12.8", "Photorealistic 3D boat rendering of the ZD 12.8, a closed-deck leisure boat. Exterior views, materials and lighting prepared for presentation and marketing."],
+  "spam-packaging": ["Food Packaging Design and 3D Rendering", "Food packaging design with bold graphics and a practical structure, planned for die-cutting and shown in photoreal renders and a product animation."],
+  greenhouse: ["Greenhouse Design and 3D Rendering", "Greenhouse concept shown in realistic 3D renders that explain natural light, heat trapping and the greenhouse effect for education and presentations."],
+  "autofade-trimmer": ["Hair Trimmer Design: AutoFade Prototype", "Hair trimmer design with a sensor that sets the cutting length automatically. Dual-motor mechanism, prototype plan and a housing made for injection moulding."],
+  "heated-hair-brush": ["Heated Hair Brush Product Design", "Product design of a heated round hair brush with boar bristles, a walnut handle and a ceramic barrel, with drawings and a manufacturable handle."],
+  "waterproof-trash-can": ["Cup-Holder Car Trash Can Design", "Design of a compact waterproof car trash can that fits a cup holder, taken from concept render to in-car mock-ups and a tested physical prototype."],
+  "seat-back-car-bin": ["Hanging Car Trash Bin Design", "Design of a hanging car trash bin with a rigid liner, fabric cover and adjustable strap, shown from concept render to the finished unit."],
+  "oil-massager": ["Wall-Mounted Massage Oil Sprayer Design", "Product design of a wall-mounted massage oil sprayer with brass nozzles, a built-in roller and leak-proof sealing, ready for prototyping."],
+  "smart-infant-chair": ["Smart Baby Chair Design and Prototype", "Smart infant chair concept with ergonomic support, integrated sensors and a stable base, presented through product renders and a mechanism video."],
+  "golf-putting-tool": ["Golf Putting Aid Design and Prototype", "Design and prototype of a golf putting training aid that improves alignment and stroke control, with engineering drawings of the core mechanism."],
+  "window-clamp-arcaswiss": ["3D Printed Window Clamp for Arca-Swiss", "A compact 3D printed window clamp that takes an Arca-Swiss plate, designed for strong grip and accurate alignment when mounting a camera on glass."],
+  "miswak-holder": ["Miswak Holder and Travel Case Design", "Design of a slim, hygienic miswak holder for everyday carry, with a protective body, ventilation and a clean exterior made for a pocket or bag."],
+  "water-bottle-sleeves": ["Silicone Water Bottle Sleeve Design", "Water bottle sleeve designed for production: grip fit, even walls and draft for moulding in silicone or rubber, delivered with CAD and drawings."],
+  "retractable-marker": ["Retractable Marker Design for Moulding", "Marker with a spring-loaded tip that retracts under pressure and helps children write lightly. Snap-fit parts designed for injection moulding."],
+  "water-flosser-mold": ["Water Flosser Injection Mould Design", "Injection mould design for a water flosser housing: parting strategy, consistent wall thickness and assembly logic prepared for a tooling review."],
+  "injection-molding-paintbrush": ["Paintbrush Design for Injection Moulding", "Wand-style paintbrush designed for injection moulding, with an ergonomic grip, a simple body split and rounded surfaces that reduce stress."],
+  "laser-cutting-sheet-metal": ["Sheet Metal Design for Laser Cutting", "Complex sheet metal parts prepared for precision laser cutting, with clean cut paths, planned bends and fabrication cost kept under control."],
+  "wooden-powerbank": ["Wooden Power Bank Design and Enclosure", "Wooden power bank design with a compact shell around standard electronics, taken from CAD and drawings to a laser-cut, finger-jointed enclosure."],
+  "perfume-bottle": ["Perfume Bottle Design and Rendering", "Minimal perfume bottle design in clear amber glass with restrained metal details, shown in photoreal renders focused on material and silhouette."],
+};
+const CASE_SEO = {
+  "heated-boar-bristle-brush": "Heated Hair Brush Design Case Study",
+  "autofade-trimmer": "Hair Trimmer Design Case Study",
+  "capless-marker": "Capless Marker Design Case Study",
 };
 const sameAs = [contact.instagram, contact.linkedin].filter(Boolean);
 
@@ -45,7 +77,8 @@ const organization = {
   image: `${SITE}${DEFAULT_IMAGE}`,
   email: contact.email,
   description:
-    "Industrial design and engineering studio for consumer products: product design, DFM, prototyping, injection moulding support and 3D rendering.",
+    "Industrial design and product development studio for startups and consumer brands: product design, DFM, prototyping, injection moulding support, 3D rendering and packaging.",
+  areaServed: "Worldwide",
   knowsAbout: [
     "Industrial design",
     "Consumer product design",
@@ -61,7 +94,7 @@ const organization = {
     name: "Design and engineering services",
     itemListElement: services.map((s) => ({
       "@type": "Offer",
-      itemOffered: { "@type": "Service", name: s.title, description: s.text },
+      itemOffered: { "@type": "Service", name: s.title, description: s.text, url: `${SITE}/services/${s.slug}` },
     })),
   },
   contactPoint: {
@@ -91,15 +124,26 @@ const breadcrumbs = (trail) => ({
   })),
 });
 
+const faqPage = (items) => ({
+  "@type": "FAQPage",
+  mainEntity: items.map(([q, a]) => ({
+    "@type": "Question",
+    name: q,
+    acceptedAnswer: { "@type": "Answer", text: a },
+  })),
+});
+
 const graph = (...nodes) => ({ "@context": "https://schema.org", "@graph": nodes });
 
 // Plain-HTML summary placed in each pre-rendered page. The app replaces
 // it as soon as JavaScript runs; crawlers without JavaScript read it.
 const list = (items) => `<ul>${items.join("")}</ul>`;
 const link = (href, text) => `<li><a href="${esc(href)}">${esc(text)}</a></li>`;
+const serviceLinks = (items = services) => list(items.map((s) => link(`/services/${s.slug}`, s.title)));
 const navHtml = `<nav>${list([
   link("/", "Home"),
   link("/portfolio", "Portfolio"),
+  link("/services", "Services"),
   link("/case-studies", "Case Studies"),
   link("/approach", "Our Approach"),
   link("/contact", "Contact"),
@@ -107,32 +151,38 @@ const navHtml = `<nav>${list([
 
 const STATIC = {
   "/": {
-    title: `${BRAND} — Industrial Design & Product Engineering`,
+    title: `Industrial Design & Product Development Studio | ${T}`,
     description:
-      "Dfabrio Studio designs and engineers consumer products: sketch to production-ready CAD, 3D printed prototypes, injection moulding support and 3D renders.",
-    h1: BRAND,
+      "Industrial design studio for startups and consumer brands. Product design, CAD and DFM, 3D printed prototypes, injection moulding support and 3D rendering.",
+    h1: "Industrial design for products that are ready to be made",
   },
   "/portfolio": {
-    title: `Portfolio — Product Design & Engineering Projects | ${BRAND}`,
-    description: `${projects.length} product design projects by Dfabrio Studio, by category — plus three products shown from first sketch to production.`,
-    h1: "Portfolio",
+    title: `Product Design Portfolio: ${projects.length} Projects | ${T}`,
+    description: `${projects.length} consumer product design projects: grooming tools, car accessories, electronics, packaging and more, with three shown from first sketch to production.`,
+    h1: "Product design portfolio",
+  },
+  "/services": {
+    title: `Product Design & Engineering Services | ${T}`,
+    description:
+      "Product design, engineering and DFM, prototyping, injection moulding support, 3D product rendering and packaging design, from one industrial design studio.",
+    h1: "Product design and engineering services",
   },
   "/case-studies": {
-    title: `Case Studies — From Sketch to Production | ${BRAND}`,
+    title: `Product Design Case Studies: Sketch to Tooling | ${T}`,
     description:
-      "Product design case studies told end to end — client brief, sketches, 3D printed prototypes, sourced components and parts designed for injection moulding.",
-    h1: "Case Studies",
+      "Product design case studies told end to end: client brief, sketches, 3D printed prototypes, sourced components and parts designed for injection moulding.",
+    h1: "Product design case studies",
   },
   "/approach": {
-    title: `Our Approach — Product Design Process | ${BRAND}`,
+    title: `Our Product Development Process, Step by Step | ${T}`,
     description:
-      "How Dfabrio Studio takes a product from research and sketching to DFM-ready CAD, tested prototypes and photoreal renders your manufacturer can build from.",
-    h1: "Our Approach",
+      "How we develop a product: research and brief, sketching, CAD and design for manufacturing, 3D printed prototypes and testing, then renders and production files.",
+    h1: "Our product development process",
   },
   "/contact": {
-    title: `Contact — Start a Product Design Project | ${BRAND}`,
-    description: `Tell us about the product you want to make. Email ${contact.email} for next steps and an estimate — NDA available before you share details.`,
-    h1: "Start a project",
+    title: `Hire an Industrial Design Studio | ${T}`,
+    description: "Tell us about the product you want to make and get next steps and an estimate. NDA available before you share details. We work with clients worldwide.",
+    h1: "Start a product design project",
   },
 };
 
@@ -144,7 +194,7 @@ export function getSeo(path) {
     let body = "";
     if (path === "/") {
       body =
-        `<h2>What we do</h2>${list(services.map((s) => `<li><strong>${esc(s.title)}</strong> — ${esc(s.text)}</li>`))}` +
+        `<h2>Services</h2>${list(services.map((s) => `<li><a href="/services/${s.slug}">${esc(s.title)}</a>: ${esc(s.text)}</li>`))}` +
         productGroups.map((g) => `<h2>${esc(g.label)}</h2>${list(g.items.map((p) => link(`/portfolio/${p.slug}`, p.title)))}`).join("") +
         `<h2>From sketch to production</h2>${list(processStories.map((st) => link(`/portfolio/process/${st.slug}`, st.title)))}`;
     } else if (path === "/portfolio") {
@@ -166,6 +216,14 @@ export function getSeo(path) {
         },
       });
       nodes.push(breadcrumbs([["Home", "/"], ["Portfolio", path]]));
+    } else if (path === "/services") {
+      body = services.map((s) => `<h2><a href="/services/${s.slug}">${esc(s.title)}</a></h2><p>${esc(s.text)}</p>`).join("");
+      nodes.push({
+        "@type": "ItemList",
+        name: "Services",
+        itemListElement: services.map((s, i) => ({ "@type": "ListItem", position: i + 1, name: s.title, url: `${SITE}/services/${s.slug}` })),
+      });
+      nodes.push(breadcrumbs([["Home", "/"], ["Services", path]]));
     } else if (path === "/case-studies") {
       body = list(caseStudies.map((c) => `<li><a href="/case-studies/${c.slug}">${esc(c.title)}</a> — ${esc(c.summary)}</li>`));
       nodes.push(breadcrumbs([["Home", "/"], ["Case Studies", path]]));
@@ -179,14 +237,7 @@ export function getSeo(path) {
         url: SITE + path,
         about: { "@id": ORG_ID },
       });
-      nodes.push({
-        "@type": "FAQPage",
-        mainEntity: faqs.map((f) => ({
-          "@type": "Question",
-          name: f.q,
-          acceptedAnswer: { "@type": "Answer", text: f.a },
-        })),
-      });
+      nodes.push(faqPage(faqs.map((f) => [f.q, f.a])));
       nodes.push(breadcrumbs([["Home", "/"], ["Contact", path]]));
     } else {
       nodes.push(breadcrumbs([["Home", "/"], [base.h1, path]]));
@@ -202,17 +253,55 @@ export function getSeo(path) {
     };
   }
 
+  const vm = path.match(/^\/services\/([^/]+)$/);
+  const v = vm && getService(decodeURIComponent(vm[1]));
+  if (v) {
+    const work = v.projects.map(getProject).filter(Boolean);
+    return {
+      path,
+      title: v.seoTitle,
+      description: v.seoDescription,
+      h1: v.h1,
+      intro: v.intro,
+      image: work[0]?.cover ?? DEFAULT_IMAGE,
+      type: "website",
+      body:
+        `<h2>What is included</h2>${v.includes.map(([t, d]) => `<h3>${esc(t)}</h3><p>${esc(d)}</p>`).join("")}` +
+        `<h2>What you receive</h2>${list(v.deliverables.map((d) => `<li>${esc(d)}</li>`))}` +
+        `<h2>Related work</h2>${list(work.map((p) => link(`/portfolio/${p.slug}`, p.title)))}` +
+        `<h2>Questions</h2>${v.faqs.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join("")}` +
+        `<h2>Other services</h2>${serviceLinks(services.filter((x) => x !== v))}` +
+        `<p><a href="/contact">Start a project</a></p>`,
+      jsonLd: graph(
+        {
+          "@type": "Service",
+          "@id": `${SITE}${path}#service`,
+          name: v.h1,
+          serviceType: v.title,
+          description: v.seoDescription,
+          url: SITE + path,
+          areaServed: "Worldwide",
+          provider: { "@id": ORG_ID },
+        },
+        organization,
+        faqPage(v.faqs),
+        breadcrumbs([["Home", "/"], ["Services", "/services"], [v.title, path]]),
+      ),
+    };
+  }
+
   const sm = path.match(/^\/portfolio\/process\/([^/]+)$/);
   const st = sm && getProcessStory(decodeURIComponent(sm[1]));
   if (st) {
     const images = st.stages.flatMap((x) => x.media.map((m) => m.src)).filter((m) => !/\.(mp4|webm|mov)$/i.test(m));
     return {
       path,
-      title: [`${st.title} — Sketch to Production | ${BRAND}`, `${st.title} | ${BRAND}`].find((t) => t.length <= 65) ?? `${st.title} | ${BRAND}`,
+      title: `${st.title}: Sketch to Production | ${T}`,
       description: clip(st.summary),
       h1: st.title,
       intro: st.summary,
       image: st.cover,
+      images: images.map((src) => ({ src, alt: `${st.title}, development stage` })),
       type: "article",
       body: st.stages
         .map((x, i) => `<h2>Stage ${i + 1}: ${esc(x.label)} — ${esc(x.title)}</h2>${x.body.map((t) => `<p>${esc(t)}</p>`).join("")}`)
@@ -238,26 +327,31 @@ export function getSeo(path) {
   const p = pm && getProject(decodeURIComponent(pm[1]));
   if (p) {
     const kind = KIND[p.category] ?? categoryLabel(p.category);
-    const images = p.media.filter((m) => !/\.(mp4|webm|mov)$/i.test(m)).slice(0, 6);
+    const images = [...p.media, ...(p.drawings ?? [])]
+      .filter((m) => !/\.(mp4|webm|mov)$/i.test(m))
+      .map((src, i) => ({ src, alt: altFor(src, p, i + 1) }));
+    const [seoTitle, seoDescription] = PROJECT_SEO[p.slug] ?? [p.title, clip(p.description)];
     return {
       path,
-      // Keep titles within what Google shows (~65 characters)
-      title: [`${p.title} — ${kind} | ${BRAND}`, `${p.title} | ${BRAND}`].find((t) => t.length <= 65) ?? `${p.title} | ${BRAND}`,
-      description: clip(p.description),
+      title: `${seoTitle} | ${T}`,
+      description: seoDescription,
       h1: p.title,
       intro: p.description,
       image: p.cover,
+      images,
       type: "article",
-      body: (p.caseStudy ?? [])
+      body: images
+        .map((m) => `<img src="${esc(encodeURI(m.src))}" alt="${esc(m.alt)}" loading="lazy" />`)
+        .join("") + (p.caseStudy ?? [])
         .map((s) => `<h2>${esc(s.title)}</h2>${s.content ? `<p>${esc(s.content)}</p>` : ""}${s.list ? list(s.list.map((x) => `<li>${esc(x)}</li>`)) : ""}`)
-        .join(""),
+        .join("") + `<h2>Services on this project</h2>${serviceLinks(servicesFor(p))}`,
       jsonLd: graph(
         {
           "@type": "CreativeWork",
           name: p.title,
-          description: p.description,
+          description: seoDescription,
           url: SITE + path,
-          image: images.map(abs),
+          image: images.slice(0, 6).map((m) => ({ "@type": "ImageObject", contentUrl: abs(m.src), caption: m.alt })),
           genre: kind,
           creator: { "@id": ORG_ID },
         },
@@ -272,7 +366,7 @@ export function getSeo(path) {
   if (c) {
     return {
       path,
-      title: `${c.title} — Case Study | ${BRAND}`,
+      title: `${CASE_SEO[c.slug] ?? `${c.title} Case Study`} | ${T}`,
       description: clip(c.summary),
       h1: c.title,
       intro: c.summary,
@@ -307,6 +401,7 @@ export function getSeo(path) {
 // Every indexable page — used for the sitemap and pre-rendering
 export const allPaths = () => [
   ...Object.keys(STATIC),
+  ...services.map((s) => `/services/${s.slug}`),
   ...processStories.map((st) => `/portfolio/process/${st.slug}`),
   ...projects.map((p) => `/portfolio/${p.slug}`),
   ...caseStudies.map((c) => `/case-studies/${c.slug}`),

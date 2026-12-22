@@ -54,9 +54,16 @@ const write = (file, html) => {
 };
 
 const paths = allPaths();
+const seen = new Map();
 for (const path of paths) {
   const seo = getSeo(path);
   if (!seo) throw new Error(`No SEO record for ${path}`);
+  if (seo.title.length > 62) console.warn(`SEO: title is ${seo.title.length} characters, Google may cut it: ${path}`);
+  if (seo.description.length > 160) console.warn(`SEO: description is ${seo.description.length} characters: ${path}`);
+  for (const text of [seo.title, seo.description]) {
+    if (seen.has(text)) throw new Error(`SEO: ${path} and ${seen.get(text)} share the same title or description`);
+    seen.set(text, path);
+  }
   write(path === "/" ? "index.html" : `${path.slice(1)}.html`, page(seo));
 }
 
@@ -72,8 +79,13 @@ write(
 
 const lastmod = new Date().toISOString().slice(0, 10);
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${paths.map((p) => `  <url><loc>${SITE}${p === "/" ? "/" : p}</loc><lastmod>${lastmod}</lastmod></url>`).join("\n")}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${paths
+  .map((p) => {
+    const images = (getSeo(p).images ?? []).map((m) => `<image:image><image:loc>${esc(abs(m.src))}</image:loc></image:image>`);
+    return `  <url><loc>${SITE}${p === "/" ? "/" : p}</loc><lastmod>${lastmod}</lastmod>${images.join("")}</url>`;
+  })
+  .join("\n")}
 </urlset>
 `;
 write("sitemap.xml", sitemap);
