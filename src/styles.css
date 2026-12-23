@@ -2697,6 +2697,11 @@ button {
     flex: none;
   }
 }
+/* square corners on the homepage products, also on hover */
+.home-row .tile,
+.home-row .tile:hover {
+  border-radius: 0;
+}
 /* a column of tiles at one width; the tile beside it stretches to the
    column's full height (its photo is cropped to fit) */
 .home-row__stack {
