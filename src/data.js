@@ -26,6 +26,7 @@ const imageAlt = {
   "/studio/autofade-hair-trimmer-blade-detail-tall.jpg": "Close-up of the trimmer's steel blade, pivot and linkage arm",
   "/studio/autofade-hair-trimmer-top-view-tall.jpg": "Hair trimmer seen from above, showing the inset display window",
   "/studio/trimmer-1.jpg": "Exploded view of the AutoFade trimmer: motor, blade carriage, housing halves, display and circuit board",
+  "/Car Trash Can/in-car-cover.jpg": "Hand pressing the lid of a black and copper car trash can sitting in a cup holder",
   "/studio/retractable-marker-hero.jpg": "White retractable marker with a rounded barrel and charcoal felt tip on a pale lilac-grey background",
   "/studio/retractable-marker-in-hand.jpg": "Hand drawing a short line on paper with the retractable marker",
   "/studio/retractable-marker-tip-detail-tall.jpg": "Close-up of the marker's felt tip and tapered nose cone",
@@ -117,11 +118,11 @@ export const projects = [
     tag: "product",
     description:
       "A handheld trimmer that automatically adjusts cutting length using a distance-based system for consistent hair fading.",
-    cover: "/studio/autofade-hair-trimmer-hero.jpg",
+    cover: "/studio/autofade-hair-trimmer-in-hand-tall.jpg",
     media: [
+      "/studio/autofade-hair-trimmer-in-hand-tall.jpg",
       "/studio/autofade-hair-trimmer-hero.jpg",
       "/studio/autofade-hair-trimmer-side-dark.jpg",
-      "/studio/autofade-hair-trimmer-in-hand-tall.jpg",
       "/studio/autofade-hair-trimmer-blade-detail-tall.jpg",
       "/studio/autofade-hair-trimmer-top-view-tall.jpg",
       "/studio/trimmer-1.jpg", // exploded view
@@ -162,11 +163,10 @@ export const projects = [
     story: "waterproof-trash-can",
     description:
       "A compact, waterproof lidded bin that sits in a car's cup holder — taken from concept render to in-car mock-ups and a physical prototype tested in the car.",
-    cover: "/Car Trash Can/small.png",
+    cover: "/Car Trash Can/in-car-cover.jpg",
     media: [
+      "/Car Trash Can/in-car-cover.jpg",
       "/Car Trash Can/small.png",
-      "/Car Trash Can/2.png",
-      "/process/car-bin-compact/in-car-1.jpg",
       "/process/car-bin-compact/print-test.mp4",
       "/process/car-bin-compact/road-test.mp4",
     ],
@@ -459,7 +459,7 @@ const tiles = {
   "boat-design": ["light", "wide", "3D Visualisation · Rendering"],
   "spam-packaging": ["light", "tall", "Packaging · Rendering"],
   greenhouse: ["dark", "wide", "Architecture · Rendering"],
-  "autofade-trimmer": ["light", "wide", "Product Design · Mechanism"],
+  "autofade-trimmer": ["dark", "tall", "Product Design · Mechanism"],
   "perfume-bottle": ["light", "tall", "Product Design · Glass"],
   "heated-hair-brush": ["light", "wide", "Product Design · Drawings"],
   "waterproof-trash-can": ["dark", "square", "Product Design · Automotive"],
@@ -484,10 +484,10 @@ const covers = {
   "boat-design": [2.12, "#acacac"],
   "spam-packaging": [0.75],
   greenhouse: [1.79],
-  "autofade-trimmer": [1.78],
+  "autofade-trimmer": [0.8],
   "perfume-bottle": [0.8, "#dad9d7"],
   "heated-hair-brush": [1.5, "#dad9d7"],
-  "waterproof-trash-can": [1.22],
+  "waterproof-trash-can": [1.31],
   "seat-back-car-bin": [1, "#fbf7f4"],
   "oil-massager": [1.33],
   "smart-infant-chair": [1.77],
@@ -505,7 +505,6 @@ const covers = {
 // Portfolio cards are 3:4 portraits; projects whose cover is a wide photo can
 // use one of their portrait images there instead.
 const cards = {
-  "autofade-trimmer": "/studio/autofade-hair-trimmer-top-view-tall.jpg",
   "oil-massager": "/studio/wall-mounted-oil-sprayer-dark-tall.jpg",
   "retractable-marker": "/studio/retractable-marker-extended-retracted-tall.jpg",
 };
@@ -587,9 +586,8 @@ export const categoryShort = (id) =>
 export const homeRows = [
   [{ slug: "water-flosser-mold" }, { slug: "smart-infant-chair" }],
   [{ slug: "wooden-powerbank" }, { slug: "spam-packaging" }],
-  // the trimmer matches the infant chair's size, mirrored
-  [{ slug: "autofade-trimmer" }, { slug: "miswak-holder" }],
-  [{ slug: "oil-massager" }, { slug: "waterproof-trash-can" }],
+  [{ slug: "autofade-trimmer" }, { slug: "oil-massager" }],
+  [{ slug: "waterproof-trash-can" }, { slug: "miswak-holder" }],
 ];
 
 export const getProject = (slug) => projects.find((p) => p.slug === slug);
