@@ -585,13 +585,11 @@ export const categoryShort = (id) =>
 // (the photo is cropped to fit, or shown whole on its backdrop if it has one).
 // { stack: [...] } puts tiles one above the other in a single column.
 export const homeRows = [
-  [{ slug: "autofade-trimmer" }],
   [{ slug: "water-flosser-mold" }, { slug: "smart-infant-chair" }],
-  [{ slug: "wooden-powerbank" }, { slug: "miswak-holder" }],
-  [{ slug: "retractable-marker", ar: 2.2 }],
-  // spam packaging tall on the left; massager above the trash can on the
-  // right, both at the same width
-  [{ slug: "spam-packaging" }, { stack: [{ slug: "oil-massager" }, { slug: "waterproof-trash-can" }] }],
+  [{ slug: "wooden-powerbank" }, { slug: "spam-packaging" }],
+  // the trimmer matches the infant chair's size, mirrored
+  [{ slug: "autofade-trimmer" }, { slug: "miswak-holder" }],
+  [{ slug: "oil-massager" }, { slug: "waterproof-trash-can" }],
 ];
 
 export const getProject = (slug) => projects.find((p) => p.slug === slug);
