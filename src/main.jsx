@@ -450,9 +450,23 @@ const menuItems = [
 const isCurrent = (href) =>
   href === "/" ? route().path === "/" : route().path === href || route().path.startsWith(`${href}/`);
 
+// Only Chromium can bend what is behind an element; other browsers get the
+// same glass with plain blur.
+if (typeof navigator !== "undefined" && navigator.userAgentData?.brands?.some((b) => b.brand === "Chromium")) {
+  document.documentElement.classList.add("can-ripple");
+}
+
 function Header(props) {
   return (
     <header class="site-header">
+      {/* gentle water ripple, used by the glass in styles.css */}
+      <svg class="site-header__ripple" width="0" height="0" aria-hidden="true">
+        <filter id="ripple" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.009 0.022" numOctaves="1" seed="7" result="noise" />
+          <feGaussianBlur in="noise" stdDeviation="2" result="soft" />
+          <feDisplacementMap in="SourceGraphic" in2="soft" scale="60" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </svg>
       <Link href="/" class="wordmark" aria-label="Dfabrio home">
         <LogoMark light={theme() === "dark"} />
         Dfabrio
