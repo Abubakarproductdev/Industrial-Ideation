@@ -451,22 +451,79 @@ const isCurrent = (href) =>
   href === "/" ? route().path === "/" : route().path === href || route().path.startsWith(`${href}/`);
 
 // Only Chromium can bend what is behind an element; other browsers get the
-// same glass with plain blur.
-if (typeof navigator !== "undefined" && navigator.userAgentData?.brands?.some((b) => b.brand === "Chromium")) {
-  document.documentElement.classList.add("can-ripple");
+// same clear tint without the bending.
+const canBend =
+  typeof navigator !== "undefined" && !!navigator.userAgentData?.brands?.some((b) => b.brand === "Chromium");
+if (canBend) document.documentElement.classList.add("can-bend");
+
+const BEND = 64; // strongest shift is half of this, in px
+
+// Draws the lens for a pill of water: strong bending at the rim, a faint swell
+// in the middle. Red moves the picture sideways, green moves it up and down.
+function waterLens(w, h) {
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  const img = ctx.createImageData(w, h);
+  const r = h / 2;
+  const rim = r * 0.72;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const px = x + 0.5;
+      const dx = px - Math.min(Math.max(px, r), w - r);
+      const dy = y + 0.5 - r;
+      const dist = Math.hypot(dx, dy) || 1;
+      const edge = Math.max(0, 1 - Math.max(0, r - dist) / rim);
+      const pull = edge * edge;
+      const sx = -(dx / dist) * pull + 0.07 * Math.sin(px / 41 + dy / 13);
+      const sy = -(dy / dist) * pull + 0.05 * Math.sin(px / 29);
+      const i = (y * w + x) * 4;
+      img.data[i] = 127.5 + 127.5 * Math.max(-1, Math.min(1, sx));
+      img.data[i + 1] = 127.5 + 127.5 * Math.max(-1, Math.min(1, sy));
+      img.data[i + 2] = 128;
+      img.data[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  return canvas.toDataURL();
 }
 
 function Header(props) {
+  let bar;
+  const [lens, setLens] = createSignal(null);
+  onMount(() => {
+    if (!canBend) return;
+    const fit = () => {
+      const w = Math.round(bar.offsetWidth);
+      const h = Math.round(bar.offsetHeight);
+      if (w && h && (lens()?.w !== w || lens()?.h !== h)) setLens({ w, h, map: waterLens(w, h) });
+    };
+    const watch = new ResizeObserver(fit);
+    watch.observe(bar);
+    onCleanup(() => watch.disconnect());
+  });
+
   return (
-    <header class="site-header">
-      {/* gentle water ripple, used by the glass in styles.css */}
-      <svg class="site-header__ripple" width="0" height="0" aria-hidden="true">
-        <filter id="ripple" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-          <feTurbulence type="fractalNoise" baseFrequency="0.009 0.022" numOctaves="1" seed="7" result="noise" />
-          <feGaussianBlur in="noise" stdDeviation="2" result="soft" />
-          <feDisplacementMap in="SourceGraphic" in2="soft" scale="60" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-      </svg>
+    <header class="site-header" ref={bar}>
+      <Show when={lens()}>
+        <svg class="site-header__lens" width="0" height="0" aria-hidden="true">
+          <filter
+            id="water"
+            filterUnits="userSpaceOnUse"
+            x="0"
+            y="0"
+            width={lens().w}
+            height={lens().h}
+            color-interpolation-filters="sRGB"
+          >
+            <feImage href={lens().map} x="0" y="0" width={lens().w} height={lens().h} result="lens" />
+            <feDisplacementMap in="SourceGraphic" in2="lens" scale={BEND} xChannelSelector="R" yChannelSelector="G" />
+            {/* half a pixel, only to smooth the jagged steps the bending leaves */}
+            <feGaussianBlur stdDeviation="0.5" />
+          </filter>
+        </svg>
+      </Show>
       <Link href="/" class="wordmark" aria-label="Dfabrio home">
         <LogoMark light={theme() === "dark"} />
         Dfabrio
