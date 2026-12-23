@@ -426,15 +426,50 @@ button {
   }
 }
 .hero__title {
-  max-width: 17ch;
-  font-size: clamp(36px, 5.4vw, 76px);
-  font-weight: 500;
-  letter-spacing: -0.035em;
-  line-height: 1.08;
-  text-wrap: balance;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-weight: 600;
 }
-.hero__accent {
+.hero__name {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  row-gap: 0.06em;
+  font-size: clamp(56px, 12vw, 200px);
+  letter-spacing: -0.05em;
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+/* "FAB" in an orange block. line-height equals Poppins' cap height, so the
+   box hugs the capitals; the side padding cancels the letters' own spacing
+   to leave an even margin all round. */
+.hero__mark {
+  display: inline-block;
+  padding: 0.08em 0.089em 0.08em 0.016em;
+  margin: 0 0.04em;
+  line-height: 0.7;
+  background: var(--accent);
+  color: #fff;
+}
+/* short orange rule, then the line that says what the studio does */
+.hero__tag {
+  display: block;
+  margin-top: clamp(24px, 2.6vw, 40px);
+  font-size: clamp(12px, 1vw, 15px);
+  letter-spacing: 0.14em;
+  line-height: 1.35;
+  text-transform: uppercase;
+  text-wrap: balance;
   color: var(--accent);
+}
+.hero__tag::before {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 2px;
+  margin: 0 auto 18px;
+  background: currentColor;
 }
 .hero__lede {
   max-width: 56ch;

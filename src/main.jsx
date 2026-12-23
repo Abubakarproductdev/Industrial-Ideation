@@ -635,7 +635,13 @@ function TitleSection() {
   return (
     <section class="hero">
       <h1 class="hero__title">
-        Industrial design for products that are <span class="hero__accent">ready to be made</span>
+        <span class="hero__name">
+          <span>
+            D<span class="hero__mark">fab</span>rio
+          </span>{" "}
+          <span>Studio</span>
+        </span>{" "}
+        <span class="hero__tag">Consumer product design &amp; engineering</span>
       </h1>
       <p class="hero__lede">
         Dfabrio is a product design and engineering studio for startups and consumer brands. We take products from{" "}

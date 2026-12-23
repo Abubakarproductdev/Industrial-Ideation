@@ -154,7 +154,7 @@ const STATIC = {
     title: `Industrial Design & Product Development Studio | ${T}`,
     description:
       "Industrial design studio for startups and consumer brands. Product design, CAD and DFM, 3D printed prototypes, injection moulding support and 3D rendering.",
-    h1: "Industrial design for products that are ready to be made",
+    h1: "Dfabrio Studio: consumer product design & engineering",
   },
   "/portfolio": {
     title: `Product Design Portfolio: ${projects.length} Projects | ${T}`,
