@@ -12,6 +12,7 @@ import {
   onMount,
   splitProps,
 } from "solid-js";
+import { BEND, canBend, matchBackground, waterLens } from "./glass";
 import Lenis from "@studio-freight/lenis";
 import {
   altFor,
@@ -268,6 +269,7 @@ function LogoMark(props) {
   return (
     <img
       class="logo-mark"
+      classList={{ "logo-mark--light": props.light }}
       src={props.light ? "/logos/dfabrio-mark-light.png" : "/logos/dfabrio-mark.png"}
       alt=""
       width="215"
@@ -450,49 +452,16 @@ const menuItems = [
 const isCurrent = (href) =>
   href === "/" ? route().path === "/" : route().path === href || route().path.startsWith(`${href}/`);
 
-// Only Chromium can bend what is behind an element; other browsers get the
-// same clear tint without the bending.
-const canBend =
-  typeof navigator !== "undefined" && !!navigator.userAgentData?.brands?.some((b) => b.brand === "Chromium");
 if (canBend) document.documentElement.classList.add("can-bend");
 
-const BEND = 64; // strongest shift is half of this, in px
-
-// Draws the lens for a pill of water: strong bending at the rim, a faint swell
-// in the middle. Red moves the picture sideways, green moves it up and down.
-function waterLens(w, h) {
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext("2d");
-  const img = ctx.createImageData(w, h);
-  const r = h / 2;
-  const rim = r * 0.72;
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const px = x + 0.5;
-      const dx = px - Math.min(Math.max(px, r), w - r);
-      const dy = y + 0.5 - r;
-      const dist = Math.hypot(dx, dy) || 1;
-      const edge = Math.max(0, 1 - Math.max(0, r - dist) / rim);
-      const pull = edge * edge;
-      const sx = -(dx / dist) * pull + 0.07 * Math.sin(px / 41 + dy / 13);
-      const sy = -(dy / dist) * pull + 0.05 * Math.sin(px / 29);
-      const i = (y * w + x) * 4;
-      img.data[i] = 127.5 + 127.5 * Math.max(-1, Math.min(1, sx));
-      img.data[i + 1] = 127.5 + 127.5 * Math.max(-1, Math.min(1, sy));
-      img.data[i + 2] = 128;
-      img.data[i + 3] = 255;
-    }
-  }
-  ctx.putImageData(img, 0, 0);
-  return canvas.toDataURL();
-}
+// one span per letter, so each can turn black or white on its own (glass.js)
+const letters = (text) => <span>{[...text].map((c) => (c === " " ? " " : <span data-adapts>{c}</span>))}</span>;
 
 function Header(props) {
   let bar;
   const [lens, setLens] = createSignal(null);
   onMount(() => {
+    onCleanup(matchBackground(bar));
     if (!canBend) return;
     const fit = () => {
       const w = Math.round(bar.offsetWidth);
@@ -525,8 +494,11 @@ function Header(props) {
         </svg>
       </Show>
       <Link href="/" class="wordmark" aria-label="Dfabrio home">
-        <LogoMark light={theme() === "dark"} />
-        Dfabrio
+        <span class="wordmark__mark" data-adapts>
+          <LogoMark />
+          <LogoMark light />
+        </span>
+        {letters("Dfabrio")}
       </Link>
       <nav class="site-nav" aria-label="Primary">
         <For each={menuItems.slice(1, -1)}>
@@ -534,10 +506,11 @@ function Header(props) {
             <Link
               href={item.href}
               class="site-nav__link"
+              aria-label={item.label}
               classList={{ "is-current": isCurrent(item.href) }}
               aria-current={isCurrent(item.href) ? "page" : undefined}
             >
-              {item.label}
+              {letters(item.label)}
             </Link>
           )}
         </For>
@@ -546,6 +519,7 @@ function Header(props) {
         <button
           type="button"
           class="icon-btn icon-btn--theme"
+          data-adapts
           aria-label={theme() === "dark" ? "Switch to light mode" : "Switch to dark mode"}
           title={theme() === "dark" ? "Light mode" : "Dark mode"}
           onClick={toggleTheme}
@@ -558,6 +532,7 @@ function Header(props) {
         <button
           type="button"
           class="icon-btn icon-btn--menu"
+          data-adapts
           aria-label="Open menu"
           aria-expanded={props.menuOpen}
           aria-controls="site-menu"

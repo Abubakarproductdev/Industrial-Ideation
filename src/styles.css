@@ -161,11 +161,12 @@ button {
 }
 
 /* ── Header ─────────────────────────────────────────────────────────── */
-/* A floating pill of clear water: no blur, no shadow, no outline. The cool tint
-   shows the shape on a white page and keeps black text readable on dark photos. */
+/* A floating pill of clear water. Over photos nothing is painted on them but a
+   trace of shade that shows the shape; the text turns black or white to suit
+   (see glass.js). Over plain page it takes the page's colour. */
 .site-header {
   --bar-text: #000;
-  --bar-glass: linear-gradient(100deg, rgba(212, 225, 237, 0.56), rgba(232, 240, 247, 0.56) 38%, rgba(212, 225, 237, 0.56));
+  --bar-shade: rgba(16, 34, 54, 0.06);
   position: fixed;
   top: 16px;
   /* centred with margins, not a transform: a half-pixel shift blurs the text */
@@ -188,22 +189,52 @@ button {
   inset: 0;
   z-index: -1;
   border-radius: 999px;
-  background: var(--bar-glass);
-  -webkit-backdrop-filter: saturate(130%);
-  backdrop-filter: saturate(130%);
+  background:
+    linear-gradient(var(--bar-shade), var(--bar-shade)),
+    color-mix(in srgb, var(--page, var(--paper)) 88%, transparent);
+}
+.site-header.is-over-dark {
+  --bar-shade: rgba(200, 220, 240, 0.09);
+}
+.site-header.is-over-photo::before {
+  background: linear-gradient(var(--bar-shade), var(--bar-shade));
 }
 .can-bend .site-header::before {
-  backdrop-filter: url(#water) saturate(130%);
+  backdrop-filter: url(#water);
 }
 .site-header__lens {
   position: absolute;
 }
+.site-header [data-adapts] {
+  color: var(--bar-text);
+  transition:
+    color 0.2s,
+    opacity 0.3s;
+}
+.wordmark__mark {
+  display: inline-flex;
+}
+.site-header [data-on="light"] {
+  --bar-text: #000;
+}
+.site-header [data-on="dark"] {
+  --bar-text: #fff;
+}
+.site-header .logo-mark--light,
+.site-header [data-on="dark"] .logo-mark {
+  display: none;
+}
+.site-header [data-on="dark"] .logo-mark--light {
+  display: block;
+}
 @media (prefers-reduced-transparency: reduce) {
   .site-header::before,
-  .can-bend .site-header::before {
+  .can-bend .site-header.is-over-photo::before {
     background: var(--paper);
-    -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+  .site-header [data-adapts] {
+    color: var(--ink);
   }
 }
 .site-nav {
@@ -222,10 +253,10 @@ button {
   transition: background-color 0.3s;
 }
 .site-nav__link:hover {
-  background: rgba(0, 0, 0, 0.05);
+  background: color-mix(in srgb, var(--bar-text) 8%, transparent);
 }
 .site-nav__link.is-current {
-  background: rgba(0, 0, 0, 0.08);
+  background: color-mix(in srgb, var(--bar-text) 9%, transparent);
 }
 /* same text size as the page's own buttons */
 .site-header .btn {
@@ -2916,12 +2947,7 @@ html[data-theme="dark"] {
 /* black text would vanish on a black page, so the dark bar uses white */
 [data-theme="dark"] .site-header {
   --bar-text: #fff;
-  --bar-glass: linear-gradient(100deg, rgba(38, 42, 50, 0.6), rgba(56, 61, 70, 0.6) 38%, rgba(38, 42, 50, 0.6));
 }
-[data-theme="dark"] .site-nav__link:hover {
-  background: rgba(255, 255, 255, 0.1);
-}
-[data-theme="dark"] .site-nav__link.is-current,
 [data-theme="dark"] .btn--line {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
 }
