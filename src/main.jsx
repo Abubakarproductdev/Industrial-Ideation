@@ -636,10 +636,7 @@ function TitleSection() {
     <section class="hero">
       <h1 class="hero__title">
         <span class="hero__name">
-          <span>
-            D<span class="hero__mark">fab</span>rio
-          </span>{" "}
-          <span>Studio</span>
+          D<span class="hero__mark">fab</span>rio
         </span>{" "}
         <span class="hero__tag">Consumer product design &amp; engineering</span>
       </h1>
