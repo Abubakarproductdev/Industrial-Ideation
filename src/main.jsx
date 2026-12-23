@@ -18,20 +18,20 @@ import {
   approachSteps,
   categories,
   categoryLabel,
+  categoryShort,
   contact,
+  contextImages,
   faqs,
-  featured,
+  homeRows,
   getGroup,
   getProject,
-  homeFaqs,
   isVideo,
   legacyRedirect,
   productGroups,
   projects,
   reviews,
-  spotlight,
 } from "./data.js";
-import { detailServices, getService, mainServices, services, servicesFor, workFor } from "./services.js";
+import { getService, services, servicesFor } from "./services.js";
 import { caseStudies, getCaseStudy } from "./caseStudies.js";
 import { getProcessStory, processStories } from "./processStories.js";
 import { BRAND, NOT_FOUND, SITE, abs, getSeo } from "./seo.js";
@@ -416,35 +416,10 @@ function App() {
         </Match>
       </Switch>
       <Footer />
-      <WaterLayer />
     </>
   );
 }
 
-
-// ── Water-glass backdrop ──────────────────────────────────────────────
-// Soft coloured light behind every page (so the glass has something to
-// bend) and the ripple filter used by the glass in styles.css.
-function WaterLayer() {
-  return (
-    <div class="water" aria-hidden="true">
-      <i />
-      <i />
-      <i />
-      <svg width="0" height="0">
-        <filter id="ripple" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-          <feTurbulence type="fractalNoise" baseFrequency="0.009 0.014" numOctaves="1" seed="7" result="noise" />
-          <feGaussianBlur in="noise" stdDeviation="2" result="soft" />
-          <feDisplacementMap in="SourceGraphic" in2="soft" scale="46" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-      </svg>
-    </div>
-  );
-}
-// Only Chromium can bend what is behind an element; others get plain blur
-if (navigator.userAgentData?.brands?.some((b) => b.brand === "Chromium")) {
-  document.documentElement.classList.add("can-ripple");
-}
 
 // ── Colour theme (light / dark) ───────────────────────────────────────
 // index.html sets data-theme on <html> before paint; this keeps it in sync.
@@ -627,22 +602,31 @@ function Menu(props) {
 }
 
 // ── Home ──────────────────────────────────────────────────────────────
+// Every product, grouped by category, in the original tile grid; then the
+// sketch-to-production stories.
 function Home() {
   return (
     <main class="route">
-      <TitleSection />
-      <Shelf label="Selected products" class="shelf--work">
-        <For each={featured}>{(p, i) => <ShelfProduct project={p} eager={i() < 3} />}</For>
-      </Shelf>
-      <Numbers />
-      <About />
-      <ServiceWords />
-      <Program />
-      <FundingPanel />
-      <Showcase />
-      <Reviews />
-      <HomeQuestions />
-      <ContactCta />
+      <div class="sheet">
+        <TitleSection />
+        <section class="work work--home" id="work">
+          <div class="work__bleed">
+            <div class="work__bar">
+              <h2 class="h2">Selected work</h2>
+              <Link href="/portfolio" class="work__all">
+                All projects <span class="work__count">{projects.length}</span>
+                <Icon name="arrow-right" size={14} />
+              </Link>
+            </div>
+            <HomeRows />
+          </div>
+        </section>
+        <Services />
+        <ProcessBand />
+        <About />
+        <Reviews />
+        <ContactCta />
+      </div>
     </main>
   );
 }
@@ -650,122 +634,22 @@ function Home() {
 function TitleSection() {
   return (
     <section class="hero">
-      <WaterDrops />
       <h1 class="hero__title">
-        Industrial design for products that are <span class="accent">ready to be made</span>
+        Industrial design for products that are <span class="hero__accent">ready to be made</span>
       </h1>
       <p class="hero__lede">
-        We help founders and consumer brands <strong>design, prototype and launch physical products</strong>. One studio
-        takes you from <strong>first sketch</strong> to <strong>production-ready files</strong>, then helps you brand,
-        market and sell what you made.
+        Dfabrio is a product design and engineering studio for startups and consumer brands. We take products from{" "}
+        <strong>first sketch</strong> to <strong>working prototype</strong> and{" "}
+        <strong>production-ready files</strong>.
       </p>
       <div class="btn-row hero__actions">
         <Link href="/contact" class="btn">
           Start a project
         </Link>
-        <Link href="/services" class="btn btn--line">
-          See what we do
+        <Link href="/portfolio" class="btn btn--line">
+          See our work
         </Link>
       </div>
-    </section>
-  );
-}
-
-// Decorative water drops behind a page's opening lines
-function WaterDrops() {
-  return (
-    <div class="drops" aria-hidden="true">
-      <For each={[1, 2, 3, 4, 5, 6]}>{(n) => <i class={`drop drop--${n}`} />}</For>
-    </div>
-  );
-}
-
-// A row that scrolls sideways, with previous / next buttons
-function Shelf(props) {
-  let track;
-  const [edge, setEdge] = createSignal({ start: true, end: false });
-  const update = () =>
-    setEdge({
-      start: track.scrollLeft < 8,
-      end: track.scrollLeft + track.clientWidth > track.scrollWidth - 8,
-    });
-  const move = (dir) => {
-    const step = track.firstElementChild?.getBoundingClientRect().width ?? 320;
-    track.scrollBy({ left: dir * (step + 20), behavior: reducedMotion ? "auto" : "smooth" });
-  };
-  onMount(() => {
-    const ro = new ResizeObserver(update);
-    ro.observe(track);
-    onCleanup(() => ro.disconnect());
-  });
-  return (
-    <section class={`shelf ${props.class ?? ""}`} aria-label={props.label}>
-      {props.head}
-      <ul class="shelf__track" ref={track} onScroll={update} tabindex="0" aria-label={props.label}>
-        {props.children}
-      </ul>
-      <div class="shelf__foot">
-        <div class="shelf__action">{props.action}</div>
-        <div class="shelf__arrows">
-          <button type="button" class="round-btn" aria-label="Previous" disabled={edge().start} onClick={() => move(-1)}>
-            <Icon name="arrow-left" size={18} />
-          </button>
-          <button type="button" class="round-btn" aria-label="Next" disabled={edge().end} onClick={() => move(1)}>
-            <Icon name="arrow-right" size={18} />
-          </button>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function ShelfProduct(props) {
-  const p = props.project;
-  const image = p.card ?? p.cover;
-  return (
-    <li class="shelf__item">
-      <a href={`/portfolio/${p.slug}`} class="product" onClick={onLinkClick}>
-        <img
-          srcset={srcSet(image)}
-          sizes="(max-width: 720px) 78vw, 380px"
-          src={asset(image)}
-          alt={altFor(image, p)}
-          loading={props.eager ? "eager" : "lazy"}
-          decoding="async"
-          style={p.focus ? { "object-position": p.focus } : undefined}
-        />
-        <span class="product__name">
-          <strong>{p.title}</strong>
-          <span>{p.discipline}</span>
-        </span>
-      </a>
-    </li>
-  );
-}
-
-// Counted from the site's own content, so the figures are always true
-function Numbers() {
-  const items = [
-    [projects.length, "Products in our portfolio"],
-    [productGroups.length, "Product categories"],
-    [services.length, "Services under one roof"],
-    [processStories.length + caseStudies.length, "Projects documented step by step"],
-  ];
-  return (
-    <section class="section numbers" aria-labelledby="numbers-title">
-      <h2 class="h2" id="numbers-title" use:reveal>
-        The work, in numbers
-      </h2>
-      <dl class="numbers__grid">
-        <For each={items}>
-          {([n, label], i) => (
-            <div use:reveal={i() * 70}>
-              <dt>{label}</dt>
-              <dd>{n}</dd>
-            </div>
-          )}
-        </For>
-      </dl>
     </section>
   );
 }
@@ -773,118 +657,26 @@ function Numbers() {
 function About() {
   return (
     <section class="section about" id="about">
-      <h2 class="h2" use:reveal>
-        A studio for physical products
-      </h2>
-      <figure class="about__media" use:reveal={60}>
-        <img
-          srcset={srcSet("/studio/autofade-hair-trimmer-hero.jpg")}
-          sizes="(max-width: 1100px) 100vw, 1080px"
-          src="/studio/autofade-hair-trimmer-hero.jpg"
-          alt="AutoFade hair trimmer designed by Dfabrio Studio, studio photograph style render"
-          loading="lazy"
-          decoding="async"
-        />
-      </figure>
-      <p use:reveal={60}>
-        Dfabrio Studio designs and engineers consumer products, from moulded grooming tools and car accessories to
-        packaging and luxury boats. We care about how a product looks, and just as much about whether a factory can make
-        it at the right price.
-      </p>
-      <Link href="/approach" class="link-under">
-        See how we work <Icon name="arrow-right" size={16} />
-      </Link>
-    </section>
-  );
-}
-
-// ── Services as large words (home + /services) ────────────────────────
-// Pointing at a word fades the others and shows its full name and a picture.
-function ServiceWords(props) {
-  const [active, setActive] = createSignal(null);
-  const items = () => props.items ?? mainServices;
-  return (
-    <section class="words" aria-label="Services" onMouseLeave={() => setActive(null)}>
-      <Show when={props.title}>
-        <h2 class="h2 words__title">{props.title}</h2>
-      </Show>
-      <ul class="words__list" classList={{ "has-active": active() !== null }}>
-        <For each={items()}>
-          {(s) => (
-            <li classList={{ "is-active": active() === s.slug }}>
-              <a
-                href={`/services/${s.slug}`}
-                class="word"
-                onClick={onLinkClick}
-                onMouseEnter={() => setActive(s.slug)}
-                onFocus={() => setActive(s.slug)}
-                onBlur={() => setActive(null)}
-              >
-                <span class="word__label">{s.title}</span>
-                <span class="word__big">{s.word}</span>
-                <img class="word__pic" src={asset(smallSrc(s.includes[0][2]))} alt="" loading="lazy" decoding="async" />
-              </a>
-            </li>
-          )}
-        </For>
-      </ul>
-    </section>
-  );
-}
-
-// ── The eight steps, as cards that scroll sideways ────────────────────
-function Program() {
-  return (
-    <Shelf
-      label="How a project runs, step by step"
-      class="shelf--steps"
-      head={
-        <header class="shelf__head" use:reveal>
-          <p class="muted">Idea to launch</p>
-          <h2 class="h2">Eight steps from first idea to a product on sale</h2>
-        </header>
-      }
-      action={
-        <Link href="/contact" class="btn">
-          Book a free intro call
-        </Link>
-      }
-    >
-      <For each={approachSteps}>
-        {(s, i) => (
-          <li class="shelf__item">
-            <article class="step-card glass">
-              <p class="step-card__name">
-                <span>{pad2(i() + 1)}</span> {s.title}
-              </p>
-              <h3>{s.lead}</h3>
-              <img src={asset(smallSrc(s.image))} alt={`${s.title}: example from our work`} loading="lazy" decoding="async" />
-            </article>
-          </li>
-        )}
-      </For>
-    </Shelf>
-  );
-}
-
-function FundingPanel() {
-  return (
-    <section class="section funding">
-      <h2 class="h2" use:reveal>
-        Good idea, no budget yet?
-      </h2>
-      <div class="cta-panel cta-panel--inset" use:reveal={60}>
-        <h3 class="funding__title">Build the prototype and the pitch that help people say yes</h3>
-        <p>
-          We prepare what backers and investors ask to see: a working prototype, honest renders, real unit costs and a
-          crowdfunding page that explains the product quickly.
+      <div class="about__body">
+        <h2 class="h2" use:reveal>
+          About Dfabrio Studio
+        </h2>
+        <p use:reveal={60}>
+          Dfabrio Studio is an industrial design and engineering studio
+          specialising in innovative, functional product design. With a portfolio
+          that runs from moulded consumer goods to luxury boats, we combine
+          creativity with technical expertise to deliver products that can
+          actually be made.
         </p>
-        <div class="btn-row">
-          <Link href="/services/crowdfunding" class="btn btn--line-ink">
-            How crowdfunding works
-          </Link>
-          <Link href="/contact" class="btn btn--ink">
-            Talk about your idea
+        <p use:reveal={120}>
+          Our team is passionate about solving complex problems through
+          thoughtful design. We work closely with our clients — from first sketch
+          to production-ready CAD, prototypes and photoreal renders — to
+          understand their needs and bring their vision to life.
+        </p>
+        <div use:reveal={180}>
+          <Link href="/approach" class="link-under">
+            Learn about our approach <Icon name="arrow-right" size={16} />
           </Link>
         </div>
       </div>
@@ -892,84 +684,14 @@ function FundingPanel() {
   );
 }
 
-// Large picture that changes every few seconds
-function Showcase() {
-  const slides = spotlight;
-  const [at, setAt] = createSignal(0);
-  onMount(() => {
-    if (reducedMotion) return;
-    const timer = setInterval(() => {
-      if (!document.hidden) setAt((n) => (n + 1) % slides.length);
-    }, 4500);
-    onCleanup(() => clearInterval(timer));
-  });
-  return (
-    <section class="section showcase">
-      <h2 class="h2" use:reveal>
-        Every detail has a job to do
-      </h2>
-      <p class="lede" use:reveal={60}>
-        A grip that fits the hand, a joint that needs no screws, a finish that hides wear. We design the small decisions
-        that make a product feel worth its price.
-      </p>
-      <Link href="/portfolio" class="btn">
-        See our work
-      </Link>
-      <Link href={`/portfolio/${slides[at()].slug}`} class="showcase__stage" aria-label={`View ${slides[at()].title}`}>
-        <For each={slides}>
-          {(p, i) => (
-            <img
-              classList={{ "is-on": at() === i() }}
-              srcset={srcSet(p.cover)}
-              sizes="(max-width: 1300px) 96vw, 1240px"
-              src={asset(p.cover)}
-              alt={altFor(p.cover, p)}
-              aria-hidden={at() !== i()}
-              loading="lazy"
-              decoding="async"
-            />
-          )}
-        </For>
-        <span class="showcase__name glass">{slides[at()].title}</span>
-      </Link>
-    </section>
-  );
-}
-
-function HomeQuestions() {
-  return (
-    <section class="section questions">
-      <div class="questions__head" use:reveal>
-        <h2 class="h2">Questions, answered</h2>
-        <p class="muted">What people ask before a project starts. Something missing? Send us an email.</p>
-      </div>
-      <Faq items={homeFaqs.map((f) => [f.q, f.a])} />
-    </section>
-  );
-}
-
-function Faq(props) {
-  return (
-    <div class="faq glass">
-      <For each={props.items}>
-        {([q, a]) => (
-          <details class="faq__item">
-            <summary>{q}</summary>
-            <p>{a}</p>
-          </details>
-        )}
-      </For>
-    </div>
-  );
-}
-
 function ServiceCards(props) {
   return (
-    <ul class="services__grid">
-      <For each={props.items}>
+    <ol class="services__grid">
+      <For each={props.items ?? services}>
         {(s, i) => (
           <li use:reveal={(i() % 3) * 80}>
-            <a href={`/services/${s.slug}`} class="service glass" onClick={onLinkClick}>
+            <a href={`/services/${s.slug}`} class="service" onClick={onLinkClick}>
+              <span class="service__n">{pad2(services.indexOf(s) + 1)}</span>
               <h3 class="service__title">{s.title}</h3>
               <p>{s.text}</p>
               <Icon name="arrow-right" size={18} class="service__arrow" />
@@ -977,36 +699,23 @@ function ServiceCards(props) {
           </li>
         )}
       </For>
-    </ul>
+    </ol>
   );
 }
 
-// Text on one side, a large picture on the other; sides alternate
-function Rows(props) {
+function Services() {
   return (
-    <div class="rows">
-      <For each={props.items}>
-        {(r) => (
-          <article class="row">
-            <div class="row__text" use:reveal>
-              <h3>{r.title}</h3>
-              <p>{r.text}</p>
-              {r.action}
-            </div>
-            <figure class="row__media" use:reveal={80}>
-              <img
-                srcset={srcSet(r.image)}
-                sizes="(max-width: 860px) 100vw, 56vw"
-                src={asset(r.image)}
-                alt={r.alt}
-                loading="lazy"
-                decoding="async"
-              />
-            </figure>
-          </article>
-        )}
-      </For>
-    </div>
+    <section class="band services" id="services">
+      <div class="section__head">
+        <h2 class="h2" use:reveal>
+          Product design and engineering services
+        </h2>
+        <p class="muted" use:reveal={80}>
+          One studio from first sketch to factory floor.
+        </p>
+      </div>
+      <ServiceCards />
+    </section>
   );
 }
 
@@ -1014,27 +723,17 @@ function Rows(props) {
 function ServicesPage() {
   return (
     <main class="page route">
-      <section class="display-head">
-        <WaterDrops />
-        <h1 class="display">
-          Product development services, <span class="accent">idea to launch</span>
+      <section class="page-head">
+        <h1 class="h1" use:reveal>
+          Product design and engineering services
         </h1>
-        <p class="hero__lede">
-          Use us for the <strong>whole journey</strong> or for the <strong>one stage</strong> you need help with. Every
-          service has the same goal: a product people can buy.
+        <p class="lede" use:reveal={80}>
+          Use us for the whole journey or for the one stage you need help with. Every service is planned around the
+          same goal: a product that can be manufactured.
         </p>
       </section>
-      <ServiceWords title="Services" />
-      <section class="section">
-        <div class="section__head">
-          <h2 class="h2" use:reveal>
-            Specialist services
-          </h2>
-          <p class="muted" use:reveal={80}>
-            The detailed work behind the six, also available on its own.
-          </p>
-        </div>
-        <ServiceCards items={detailServices} />
+      <section class="section section--tight">
+        <ServiceCards />
       </section>
       <ContactCta />
     </main>
@@ -1044,24 +743,21 @@ function ServicesPage() {
 function ServicePage(props) {
   const s = getService(props.slug);
   if (!s) return <NotFound />;
-  const work = workFor(s).map(getProject).filter(Boolean);
+  const work = s.projects.map(getProject).filter(Boolean);
   const study = s.caseStudy && getCaseStudy(s.caseStudy);
-  const related = (s.related ?? []).map(getService).filter(Boolean);
   return (
     <main class="page route service-page">
-      <section class="display-head">
-        <WaterDrops />
-        <p class="display">
-          {s.tagline[0]}
-          <span class="accent">{s.tagline[1]}</span>.
-        </p>
-      </section>
-      <section class="section section--tight service-page__intro">
-        <h1 class="h2" use:reveal>
+      <section class="page-head">
+        <a href="/services" class="back" onClick={onLinkClick} use:reveal>
+          <Icon name="arrow-left" size={16} /> Services
+        </a>
+        <h1 class="h1" use:reveal={40}>
           {s.h1}
         </h1>
-        <p use:reveal={60}>{s.intro}</p>
-        <div class="btn-row" use:reveal={100}>
+        <p class="lede" use:reveal={80}>
+          {s.intro}
+        </p>
+        <div class="btn-row" use:reveal={120}>
           <Link href="/contact" class="btn">
             Start a project
           </Link>
@@ -1071,11 +767,28 @@ function ServicePage(props) {
         </div>
       </section>
 
-      <section class="section" aria-labelledby="included">
-        <h2 class="sr-only" id="included">
-          What is included
-        </h2>
-        <Rows items={s.includes.map(([title, text, image]) => ({ title, text, image, alt: `${title}, example from our product design work` }))} />
+      <section class="section section--tight service-page__work" aria-label="Related work">
+        <div class="cards">
+          <For each={work}>{(p, i) => <Card project={p} eager delay={i() * 60} />}</For>
+        </div>
+      </section>
+
+      <section class="band">
+        <div class="section__head">
+          <h2 class="h2" use:reveal>
+            What is included
+          </h2>
+        </div>
+        <ul class="includes">
+          <For each={s.includes}>
+            {([title, text], i) => (
+              <li class="includes__item" use:reveal={(i() % 2) * 80}>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </li>
+            )}
+          </For>
+        </ul>
       </section>
 
       <section class="section contact__grid">
@@ -1092,34 +805,28 @@ function ServicePage(props) {
         </div>
         <div use:reveal={100}>
           <h2 class="h2">Questions</h2>
-          <Faq items={s.faqs} />
+          <div class="faq">
+            <For each={s.faqs}>
+              {([q, a]) => (
+                <details class="faq__item">
+                  <summary>{q}</summary>
+                  <p>{a}</p>
+                </details>
+              )}
+            </For>
+          </div>
         </div>
       </section>
-
-      <Show when={related.length}>
-        <section class="section section--flush">
-          <div class="section__head">
-            <h2 class="h2" use:reveal>
-              Go deeper
-            </h2>
-          </div>
-          <ServiceCards items={related} />
-        </section>
-      </Show>
 
       <section class="section section--flush">
         <div class="section__head">
           <h2 class="h2" use:reveal>
-            From our portfolio
+            Other services
           </h2>
         </div>
-        <div class="cards">
-          <For each={work}>{(p, i) => <Card project={p} delay={i() * 60} />}</For>
-        </div>
+        <ServiceCards items={services.filter((x) => x !== s)} />
       </section>
-
       <ContactCta />
-      <ServiceWords title="Other services" items={mainServices.filter((x) => x !== s)} />
     </main>
   );
 }
@@ -1218,7 +925,16 @@ function ContactPage() {
         </div>
         <div use:reveal={100}>
           <h2 class="h2">Questions</h2>
-          <Faq items={faqs.map((f) => [f.q, f.a])} />
+          <div class="faq">
+            <For each={faqs}>
+              {(f) => (
+                <details class="faq__item">
+                  <summary>{f.q}</summary>
+                  <p>{f.a}</p>
+                </details>
+              )}
+            </For>
+          </div>
         </div>
       </section>
     </main>
@@ -1235,6 +951,123 @@ function playInView(el) {
   );
   io.observe(el);
   onCleanup(() => io.disconnect());
+}
+
+// ── Masonry (gap-free columns) ────────────────────────────────────────
+function useMedia(query) {
+  const mq = window.matchMedia(query);
+  const [matches, setMatches] = createSignal(mq.matches);
+  const onChange = (e) => setMatches(e.matches);
+  mq.addEventListener("change", onChange);
+  onCleanup(() => mq.removeEventListener("change", onChange));
+  return matches;
+}
+
+// Tile proportions follow each image's real shape (clamped a little so very
+// wide or tall images still sit well in a column).
+const tileAR = (p) => Math.min(2, Math.max(0.66, p.ar ?? 1));
+
+// Items go into the currently shortest column, so columns stay balanced.
+// Columns stretch to equal height in CSS; to close the leftover space, tiles
+// with an even studio backdrop ("plate") grow — adding backdrop around the
+// product, never zooming in. A column with none of those lets its last tile
+// grow instead (a small crop) so there are still no white gaps.
+function Masonry(props) {
+  const columns = createMemo(() => {
+    const cols = Array.from({ length: props.cols }, () => ({ h: 0, items: [] }));
+    const place = (item) => {
+      const target = cols.reduce((a, b) => (b.h < a.h - 1e-6 ? b : a));
+      target.items.push(item);
+      target.h += 1 / tileAR(item.project);
+    };
+    const all = props.items.map((project, i) => ({ project, i, stretch: !!project.plate }));
+    // photo tiles first, then the stretchable ones top up the shortest
+    // columns — so (almost) every column has one to absorb the slack
+    all.filter((it) => !it.stretch).forEach(place);
+    all.filter((it) => it.stretch).forEach(place);
+    for (const col of cols) {
+      col.items.sort((a, b) => a.i - b.i); // keep reading order within a column
+      // a "fixed" tile is never cropped; its column just ends with a gap
+      const last = col.items.at(-1);
+      if (last && !col.items.some((it) => it.stretch) && !props.fixed?.has(last.project.slug))
+        last.cropGrow = true;
+    }
+    return cols;
+  });
+  return (
+    <div class="masonry" style={{ "--cols": props.cols }}>
+      <For each={columns()}>
+        {(col, c) => (
+          <div class="masonry__col">
+            <For each={col.items}>
+              {(item, r) => (
+                <Tile
+                  project={item.project}
+                  class={item.stretch ? "is-stretch" : item.cropGrow ? "is-crop-grow" : ""}
+                  eager={item.i < (props.eagerCount ?? 0)}
+                  delay={c() * 70 + r() * 20}
+                  sizes={props.sizes}
+                />
+              )}
+            </For>
+          </div>
+        )}
+      </For>
+    </div>
+  );
+}
+
+// ── Work tile (shared by Featured Work and Portfolio) ────────────────
+function Tile(props) {
+  const p = props.project;
+  let text;
+  // Long tags scroll sideways on hover instead of being cut off
+  const measure = () => {
+    const over = text.scrollWidth - text.clientWidth;
+    text.classList.toggle("is-overflow", over > 0);
+    text.style.setProperty("--shift", `${-(over + 6)}px`);
+  };
+  return (
+    <a
+      href={`/portfolio/${p.slug}`}
+      class="tile"
+      aria-label={`${p.title} — ${p.discipline}`}
+      // classList (not class) so the reveal directive's classes survive
+      classList={{ [props.class ?? ""]: !!props.class, "tile--dark": p.tone === "dark" }}
+      style={{ "--ar": props.ar ?? tileAR(p) }}
+      onClick={onLinkClick}
+      onMouseEnter={measure}
+      use:reveal={props.delay ?? 0}
+    >
+      <div class="tile__media" style={p.plate ? { "background-color": p.plate } : undefined}>
+        <img
+          classList={{ "is-contain": p.fit === "contain" }}
+          srcset={srcSet(p.cover)}
+          sizes={props.sizes ?? "(max-width: 799px) 100vw, 50vw"}
+          src={asset(p.cover)}
+          alt={altFor(p.cover, p)}
+          loading={props.eager ? "eager" : "lazy"}
+          decoding="async"
+          style={p.focus ? { "object-position": p.focus } : undefined}
+        />
+      </div>
+      <div class="tile__ui">
+        <span class="chip">
+          <span class="chip__text" ref={text}>
+            <span class="chip__track">
+              <span>{categoryShort(p.category)}</span>
+              <span class="chip__dot" aria-hidden="true">
+                ·
+              </span>
+              <span>{p.title}</span>
+            </span>
+          </span>
+          <Icon name="arrow-right" size={12} class="chip__arrow" />
+        </span>
+        <span class="tile__meta">{p.discipline}</span>
+      </div>
+    </a>
+  );
 }
 
 // ── Product cards (home + portfolio) ──────────────────────────────────
@@ -1275,6 +1108,55 @@ function Card(props) {
         <span class="card__name">{p.title}</span>
       </div>
     </a>
+  );
+}
+
+// Home: hand-picked rows across the full page width. In a row every tile
+// has the same height and a width that follows its proportion.
+function HomeRows() {
+  const pick = (it) => {
+    const p = projects.find((x) => x.slug === it.slug);
+    return p && { p, ar: it.ar ?? tileAR(p) };
+  };
+  // { stack: [...] } = tiles one above the other at a shared width. Its
+  // overall proportion is 1 / (sum of 1/ar) so it lines up with the row.
+  const rows = homeRows.map((row) =>
+    row
+      .map((it) => {
+        if (!it.stack) return pick(it);
+        const items = it.stack.map(pick).filter(Boolean);
+        return { items, ar: 1 / items.reduce((n, x) => n + 1 / x.ar, 0) };
+      })
+      .filter(Boolean),
+  );
+  const tile = (it, r, i, sizes) => (
+    <Tile project={it.p} ar={it.ar} class="home-row__tile" eager={r === 0} delay={i * 80} sizes={sizes} />
+  );
+  return (
+    <div class="home-rows">
+      <For each={rows}>
+        {(row, r) => {
+          const sizes =
+            row.length === 1 ? "100vw" : row.length === 2 ? "(max-width: 799px) 100vw, 70vw" : "(max-width: 799px) 100vw, 40vw";
+          const stacked = row.some((it) => it.items);
+          return (
+            <div class="home-row" classList={{ "home-row--stacked": stacked }}>
+              <For each={row}>
+                {(it, i) =>
+                  it.items ? (
+                    <div class="home-row__stack" style={{ "--ar": it.ar }}>
+                      <For each={it.items}>{(s, j) => tile(s, r(), i() + j(), sizes)}</For>
+                    </div>
+                  ) : (
+                    tile(it, r(), i(), sizes)
+                  )
+                }
+              </For>
+            </div>
+          );
+        }}
+      </For>
+    </div>
   );
 }
 
@@ -1388,40 +1270,15 @@ function PortfolioPage() {
 
   return (
     <main class="page route portfolio">
-      <header class="display-head">
-        <WaterDrops />
-        <h1 class="display">
-          Product design <span class="accent">portfolio</span>
+      <header class="portfolio__head wrap">
+        <h1 class="portfolio__title" use:reveal>
+          Product design portfolio
         </h1>
-        <p class="hero__lede">
-          <strong>{projects.length} consumer products</strong>, from grooming tools and car accessories to packaging, with
-          three shown from <strong>first sketch to finished product</strong>.
+        <p class="portfolio__lede" use:reveal={60}>
+          {projects.length} consumer products, from grooming tools and car accessories to packaging, with three shown
+          from first sketch to finished product.
         </p>
       </header>
-
-      {/* Filter links (?group=, ?category=) go straight to the results */}
-      <Show when={active() === "all" && !discipline()}>
-        <section class="section section--tight" aria-label="Highlighted projects">
-          <Rows
-            items={spotlight.map((p) => ({
-              title: p.title,
-              text: p.description,
-              image: p.cover,
-              alt: altFor(p.cover, p),
-              action: (
-                <div class="btn-row">
-                  <Link href={`/portfolio/${p.slug}`} class="btn">
-                    View project
-                  </Link>
-                  <Link href="/contact" class="btn btn--line">
-                    Start one like it
-                  </Link>
-                </div>
-              ),
-            }))}
-          />
-        </section>
-      </Show>
 
       <div class="wrap" id="work">
         <div class="controls">
@@ -2116,56 +1973,56 @@ function CaseStudyPage(props) {
 
 // ── Approach ──────────────────────────────────────────────────────────
 function ApproachPage() {
-  let list;
-  const [reached, setReached] = createSignal(reducedMotion ? approachSteps.length : 0);
-  // The line fills as you scroll; each step lights up when the line gets to it
-  onMount(() => {
-    if (reducedMotion) return;
-    let frame = 0;
-    const measure = () => {
-      frame = 0;
-      const box = list.getBoundingClientRect();
-      const mark = window.innerHeight * 0.62;
-      list.style.setProperty("--fill", String(Math.min(1, Math.max(0, (mark - box.top) / box.height))));
-      setReached([...list.children].filter((el) => el.getBoundingClientRect().top + 60 < mark).length);
-    };
-    const queue = () => (frame ||= requestAnimationFrame(measure));
-    measure();
-    window.addEventListener("scroll", queue, { passive: true });
-    window.addEventListener("resize", queue);
-    onCleanup(() => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", queue);
-      window.removeEventListener("resize", queue);
-    });
-  });
   return (
     <main class="page route approach">
-      <section class="display-head">
-        <WaterDrops />
-        <h1 class="display">
-          Our product development <span class="accent">process</span>
+      <section class="page-head">
+        <h1 class="h1" use:reveal>
+          Our product development process
         </h1>
-        <p class="hero__lede">
-          Eight steps that take a product from <strong>first idea</strong> to <strong>first customers</strong>. Start at
-          the beginning, or join at the step you are on now.
+        <p class="lede" use:reveal={80}>
+          From the first sketch to the production line. Every product we design
+          is engineered to be made — beautiful on screen, and practical on the
+          factory floor.
         </p>
       </section>
-      <ol class="timeline" ref={list}>
+
+      <ol class="steps">
         <For each={approachSteps}>
           {(s, i) => (
-            <li class="timeline__item" classList={{ "is-on": i() < reached() }}>
-              <div class="timeline__card glass">
-                <span class="timeline__n">{pad2(i() + 1)}</span>
-                <h2>{s.title}</h2>
-                <p class="timeline__lead">{s.lead}</p>
-                <p class="timeline__text">{s.text}</p>
+            <li class="step" classList={{ "is-flip": i() % 2 === 1 }}>
+              <div class="step__text" use:reveal>
+                <span class="step__n">{s.n}</span>
+                <h2 class="h2">{s.title}</h2>
+                <p>{s.text}</p>
               </div>
+              <figure class="step__media" use:reveal={100}>
+                <img src={asset(s.image)} alt={s.title} loading="lazy" decoding="async" />
+              </figure>
             </li>
           )}
         </For>
       </ol>
-      <ProcessBand />
+
+      <section class="section contexts">
+        <div class="section__head">
+          <h2 class="h2" use:reveal>
+            Designed for real spaces
+          </h2>
+          <p class="muted" use:reveal={80}>
+            Products earn their place in homes, cars and workshops.
+          </p>
+        </div>
+        <div class="contexts__grid">
+          <For each={contextImages}>
+            {(src, i) => (
+              <figure class="contexts__item" use:reveal={(i() % 3) * 80}>
+                <img src={asset(src)} alt="" loading="lazy" decoding="async" />
+              </figure>
+            )}
+          </For>
+        </div>
+      </section>
+
       <ContactCta />
     </main>
   );
@@ -2211,7 +2068,7 @@ function Footer() {
           </For>
         </nav>
         <nav class="footer__nav" aria-label="Services">
-          <For each={mainServices}>
+          <For each={services}>
             {(s) => (
               <Link href={`/services/${s.slug}`} class="footer__link">
                 {s.title}

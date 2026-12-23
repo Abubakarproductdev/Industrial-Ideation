@@ -574,14 +574,25 @@ for (const p of projects) {
 }
 export const getGroup = (id) => productGroups.find((g) => g.id === id);
 
-// Home page carousel, in order
-export const featured = [
-  "autofade-trimmer", "wooden-powerbank", "smart-infant-chair", "spam-packaging", "oil-massager",
-  "retractable-marker", "miswak-holder", "waterproof-trash-can", "perfume-bottle", "water-flosser-mold",
-].map((slug) => projects.find((p) => p.slug === slug)).filter(Boolean);
-// Large alternating rows at the top of the Portfolio page
-export const spotlight = ["autofade-trimmer", "oil-massager", "retractable-marker", "wooden-powerbank"]
-  .map((slug) => projects.find((p) => p.slug === slug)).filter(Boolean);
+// Short label shown first in each tile's tag, e.g. "Prototype · Perfume Bottle"
+export const categoryShort = (id) =>
+  ({ manufacturing: "Manufacturing", rendering: "Blender Studio", prototype: "Prototype" })[id] ?? id;
+
+// Home page "Featured Work": a hand-picked set of rows, top to bottom.
+// Tiles in a row share one height; each one's width follows its proportion
+// (ar = width / height), so a portrait sits narrow beside a wide image
+// instead of two equal halves. ar here overrides the cover's own proportion
+// (the photo is cropped to fit, or shown whole on its backdrop if it has one).
+// { stack: [...] } puts tiles one above the other in a single column.
+export const homeRows = [
+  [{ slug: "autofade-trimmer" }],
+  [{ slug: "water-flosser-mold" }, { slug: "smart-infant-chair" }],
+  [{ slug: "wooden-powerbank" }, { slug: "miswak-holder" }],
+  [{ slug: "retractable-marker", ar: 2.2 }],
+  // spam packaging tall on the left; massager above the trash can on the
+  // right, both at the same width
+  [{ slug: "spam-packaging" }, { stack: [{ slug: "oil-massager" }, { slug: "waterproof-trash-can" }] }],
+];
 
 export const getProject = (slug) => projects.find((p) => p.slug === slug);
 
@@ -617,85 +628,41 @@ export const faqs = [
 
 export const isVideo = (src) => /\.(mp4|webm|mov)$/i.test(src);
 
-// The eight steps on the Process page and in the home page carousel
 export const approachSteps = [
   {
-    title: "Research and brief",
-    lead: "Start with the person who will use it.",
-    text: "We look at who the product is for, what they use today, what it can cost and how it will be made. The result is a short brief everyone agrees on before anything is drawn.",
-    image: "/web/quantum.jpg",
+    n: "01",
+    title: "Research & Brief",
+    text: "We start with the problem, not the product: who uses it, where it lives, what it must cost and how it will actually be made. Constraints are defined before a single line is drawn.",
+    image: "/8.jpg",
   },
   {
-    title: "Design and engineering",
-    lead: "Shape and structure, solved together.",
-    text: "Sketches become CAD with real wall thickness, draft, fits and components inside it, so the version you like is also a version that can be made.",
-    image: "/studio/trimmer-1.jpg",
+    n: "02",
+    title: "Sketch & Ideation",
+    text: "Rapid hand sketches explore dozens of directions quickly. The strongest ideas are pushed further in proportion, ergonomics and mechanism.",
+    image: "/quantum.webp",
   },
   {
-    title: "Prototype and test",
-    lead: "Find the problems while they are cheap.",
-    text: "Printed and working prototypes go into real hands. We test fit, force, comfort and assembly, change the CAD, and repeat until it works as intended.",
-    image: "/web/nexus.jpg",
+    n: "03",
+    title: "CAD & Design for Manufacturing",
+    text: "Production-minded CAD from day one — wall thickness, draft angles, parting lines, snap-fits and tolerances are engineered in, not patched on later.",
+    image: "/golf Pudding pRACTICE TOOL/DRAWING.png",
   },
   {
-    title: "Brand and packaging",
-    lead: "Look like you have been here for years.",
-    text: "Name, logo, colours and packaging are designed around the product itself, so the box, the store page and the thing in your hand clearly belong together.",
-    image: "/web/spampackgingdesign-logo-of-the-cap-facing-forward.jpg",
+    n: "04",
+    title: "Prototype & Test",
+    text: "3D printed prototypes put the design in hand. We test fit, force, comfort and assembly, then iterate until the mechanism behaves exactly as intended.",
+    image: "/nexus.jpg",
   },
   {
-    title: "Production files",
-    lead: "A hand-over that leaves little to guess.",
-    text: "Your manufacturer receives STEP files, dimensioned drawings, a bill of materials and finish specifications, with our support while they review them.",
-    image: "/web/process-powerbank-drawing.jpg",
-  },
-  {
-    title: "Manufacturing support",
-    lead: "Keep the sample and the shipment the same.",
-    text: "We help compare suppliers, check samples against the drawings and agree quality limits before the first batch is approved.",
-    image: "/web/water-flosser-mold-design-4.jpg",
-  },
-  {
-    title: "Launch content",
-    lead: "Show it before the first unit ships.",
-    text: "Photoreal renders, animation and product pages are made from the same CAD, ready for your store, a pitch deck or a crowdfunding page.",
-    image: "/studio/perfume-1.jpg",
-  },
-  {
-    title: "Launch and improve",
-    lead: "Let real customers shape version two.",
-    text: "We plan the launch, run the campaigns and collect what customers say, then feed it back into the next version of the product.",
-    image: "/studio/retractable-marker-in-hand.jpg",
+    n: "05",
+    title: "Render & Deliver",
+    text: "Photoreal Blender renders and animation tell the product's story, delivered alongside production-ready CAD and drawings for your manufacturer.",
+    image: boat(4),
   },
 ];
 
-// Home page questions (the contact page has its own list above)
-export const homeFaqs = [
-  {
-    q: "I only have an idea. Where do I start?",
-    a: "Send us a few sentences about the product and the problem it solves. We tell you what looks straightforward, what looks risky and which first step makes sense, which is often a short research and concept stage before any engineering.",
-  },
-  {
-    q: "Can you improve a product that already exists?",
-    a: "Yes. We can work from your CAD, drawings or a physical sample to lower the unit cost, fix a weak part, simplify assembly or design the next version.",
-  },
-  {
-    q: "Can one studio handle design, prototyping and launch?",
-    a: "Yes. Product design, engineering, prototypes, manufacturing support, branding, marketing and crowdfunding can run as one project. You can also hire us for a single stage.",
-  },
-  {
-    q: "Can you work with our in-house engineers?",
-    a: "Yes. We can take on a defined part of the work, such as CAD, a DFM review, drawings or renders, and deliver it in the formats your team already uses.",
-  },
-  {
-    q: "How much does it cost to develop a product?",
-    a: "It depends on how complex the product is and how far you want to take it. After an intro call you receive a written scope with a fixed quote, and no work starts until you approve it.",
-  },
-  {
-    q: "Can you help me raise money for my product?",
-    a: "We prepare what backers and investors ask to see: a prototype, renders, a cost estimate and a crowdfunding page. We are not a lender or an investor ourselves.",
-  },
-];
+// Interior photography used on the Approach page
+export const contextImages = ["/12.jpg", "/7.jpg", "/9.jpg", "/6.jpg", "/10.jpg", "/11.jpg"];
 
 // Old URLs from the previous site → new routes
 const legacyCategory = {

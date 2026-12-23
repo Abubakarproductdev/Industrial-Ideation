@@ -6,8 +6,8 @@
 //   • src/main.jsx        — keeps <head> in sync while people browse
 // Plain JS only (no DOM, no JSX), so Node can import it.
 // ─────────────────────────────────────────────────────────────────────
-import { altFor, approachSteps, categoryLabel, contact, faqs, getProject, homeFaqs, productGroups, projects } from "./data.js";
-import { detailServices, getService, mainServices, services, servicesFor, workFor } from "./services.js";
+import { altFor, categoryLabel, contact, faqs, getProject, productGroups, projects } from "./data.js";
+import { getService, services, servicesFor } from "./services.js";
 import { caseStudies, getCaseStudy } from "./caseStudies.js";
 import { getProcessStory, processStories } from "./processStories.js";
 
@@ -77,7 +77,7 @@ const organization = {
   image: `${SITE}${DEFAULT_IMAGE}`,
   email: contact.email,
   description:
-    "Industrial design and product development studio for startups and consumer brands: product design, prototyping, manufacturing support, branding, product marketing and crowdfunding campaigns.",
+    "Industrial design and product development studio for startups and consumer brands: product design, DFM, prototyping, injection moulding support, 3D rendering and packaging.",
   areaServed: "Worldwide",
   knowsAbout: [
     "Industrial design",
@@ -88,11 +88,6 @@ const organization = {
     "CAD",
     "Product rendering",
     "Packaging design",
-    "Electronics and PCB design",
-    "Manufacturing support",
-    "Product branding",
-    "Product launch marketing",
-    "Crowdfunding campaigns",
   ],
   hasOfferCatalog: {
     "@type": "OfferCatalog",
@@ -158,7 +153,7 @@ const STATIC = {
   "/": {
     title: `Industrial Design & Product Development Studio | ${T}`,
     description:
-      "Industrial design studio for founders and consumer brands: product design, prototypes, manufacturing support, branding, marketing and crowdfunding launch.",
+      "Industrial design studio for startups and consumer brands. Product design, CAD and DFM, 3D printed prototypes, injection moulding support and 3D rendering.",
     h1: "Industrial design for products that are ready to be made",
   },
   "/portfolio": {
@@ -167,10 +162,10 @@ const STATIC = {
     h1: "Product design portfolio",
   },
   "/services": {
-    title: `Product Development Services, Idea to Launch | ${T}`,
+    title: `Product Design & Engineering Services | ${T}`,
     description:
-      "Product development services from one studio: industrial design, prototyping, manufacturing support, product branding, launch marketing and crowdfunding.",
-    h1: "Product development services, idea to launch",
+      "Product design, engineering and DFM, prototyping, injection moulding support, 3D product rendering and packaging design, from one industrial design studio.",
+    h1: "Product design and engineering services",
   },
   "/case-studies": {
     title: `Product Design Case Studies: Sketch to Tooling | ${T}`,
@@ -181,7 +176,7 @@ const STATIC = {
   "/approach": {
     title: `Our Product Development Process, Step by Step | ${T}`,
     description:
-      "The eight steps of our product development process: research, design, prototype, branding, production files, manufacturing support, launch content and launch.",
+      "How we develop a product: research and brief, sketching, CAD and design for manufacturing, 3D printed prototypes and testing, then renders and production files.",
     h1: "Our product development process",
   },
   "/contact": {
@@ -199,11 +194,9 @@ export function getSeo(path) {
     let body = "";
     if (path === "/") {
       body =
-        `<h2>Services</h2>${list([...mainServices, ...detailServices].map((s) => `<li><a href="/services/${s.slug}">${esc(s.title)}</a>: ${esc(s.text)}</li>`))}` +
+        `<h2>Services</h2>${list(services.map((s) => `<li><a href="/services/${s.slug}">${esc(s.title)}</a>: ${esc(s.text)}</li>`))}` +
         productGroups.map((g) => `<h2>${esc(g.label)}</h2>${list(g.items.map((p) => link(`/portfolio/${p.slug}`, p.title)))}`).join("") +
-        `<h2>From sketch to production</h2>${list(processStories.map((st) => link(`/portfolio/process/${st.slug}`, st.title)))}` +
-        `<h2>Questions</h2>${homeFaqs.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join("")}`;
-      nodes.push(faqPage(homeFaqs.map((f) => [f.q, f.a])));
+        `<h2>From sketch to production</h2>${list(processStories.map((st) => link(`/portfolio/process/${st.slug}`, st.title)))}`;
     } else if (path === "/portfolio") {
       body =
         `<h2>From sketch to production</h2>${list(processStories.map((st) => link(`/portfolio/process/${st.slug}`, st.title)))}` +
@@ -247,9 +240,6 @@ export function getSeo(path) {
       nodes.push(faqPage(faqs.map((f) => [f.q, f.a])));
       nodes.push(breadcrumbs([["Home", "/"], ["Contact", path]]));
     } else {
-      if (path === "/approach") {
-        body = `<ol>${approachSteps.map((st) => `<li><h2>${esc(st.title)}</h2><p>${esc(st.lead)} ${esc(st.text)}</p></li>`).join("")}</ol>` + `<h2>Services</h2>${serviceLinks()}`;
-      }
       nodes.push(breadcrumbs([["Home", "/"], [base.h1, path]]));
     }
     return {
@@ -266,8 +256,7 @@ export function getSeo(path) {
   const vm = path.match(/^\/services\/([^/]+)$/);
   const v = vm && getService(decodeURIComponent(vm[1]));
   if (v) {
-    const work = workFor(v).map(getProject).filter(Boolean);
-    const images = v.includes.filter((x) => x[2]).map(([t, , src]) => ({ src, alt: `${t}, example from our product design work` }));
+    const work = v.projects.map(getProject).filter(Boolean);
     return {
       path,
       title: v.seoTitle,
@@ -275,12 +264,11 @@ export function getSeo(path) {
       h1: v.h1,
       intro: v.intro,
       image: work[0]?.cover ?? DEFAULT_IMAGE,
-      images,
       type: "website",
       body:
         `<h2>What is included</h2>${v.includes.map(([t, d]) => `<h3>${esc(t)}</h3><p>${esc(d)}</p>`).join("")}` +
         `<h2>What you receive</h2>${list(v.deliverables.map((d) => `<li>${esc(d)}</li>`))}` +
-        `<h2>From our portfolio</h2>${list(work.map((p) => link(`/portfolio/${p.slug}`, p.title)))}` +
+        `<h2>Related work</h2>${list(work.map((p) => link(`/portfolio/${p.slug}`, p.title)))}` +
         `<h2>Questions</h2>${v.faqs.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join("")}` +
         `<h2>Other services</h2>${serviceLinks(services.filter((x) => x !== v))}` +
         `<p><a href="/contact">Start a project</a></p>`,
