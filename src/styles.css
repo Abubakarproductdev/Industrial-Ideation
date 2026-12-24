@@ -161,12 +161,11 @@ button {
 }
 
 /* ── Header ─────────────────────────────────────────────────────────── */
-/* A floating pill of clear water. Over photos nothing is painted on them but a
-   trace of shade that shows the shape; the text turns black or white to suit
-   (see glass.js). Over plain page it takes the page's colour. */
+/* A floating pill of clear water: the same trace of shade over everything, page
+   or photo, light or dark, just enough to show the shape. Only the text changes,
+   black or white to suit what is behind it (see glass.js). */
 .site-header {
   --bar-text: #000;
-  --bar-shade: rgba(16, 34, 54, 0.06);
   position: fixed;
   top: 16px;
   /* centred with margins, not a transform: a half-pixel shift blurs the text */
@@ -189,18 +188,31 @@ button {
   inset: 0;
   z-index: -1;
   border-radius: 999px;
-  background:
-    linear-gradient(var(--bar-shade), var(--bar-shade)),
-    color-mix(in srgb, var(--page, var(--paper)) 88%, transparent);
-}
-.site-header.is-over-dark {
-  --bar-shade: rgba(200, 220, 240, 0.09);
-}
-.site-header.is-over-photo::before {
-  background: linear-gradient(var(--bar-shade), var(--bar-shade));
+  background: rgba(125, 140, 160, 0.12);
 }
 .can-bend .site-header::before {
   backdrop-filter: url(#water);
+}
+/* page words fade while they pass behind the clear bar (see glass.js) */
+.is-under-bar:not(.btn) {
+  mask-image:
+    linear-gradient(
+      to bottom,
+      #000 var(--bar-y),
+      transparent calc(var(--bar-y) + 12px),
+      transparent calc(var(--bar-y) + var(--bar-h) - 12px),
+      #000 calc(var(--bar-y) + var(--bar-h))
+    ),
+    linear-gradient(
+      to right,
+      #000 var(--bar-x),
+      transparent calc(var(--bar-x) + 24px),
+      transparent calc(var(--bar-x) + var(--bar-w) - 24px),
+      #000 calc(var(--bar-x) + var(--bar-w))
+    );
+}
+.btn.is-under-bar {
+  color: transparent;
 }
 .site-header__lens {
   position: absolute;
@@ -229,7 +241,7 @@ button {
 }
 @media (prefers-reduced-transparency: reduce) {
   .site-header::before,
-  .can-bend .site-header.is-over-photo::before {
+  .can-bend .site-header::before {
     background: var(--paper);
     backdrop-filter: none;
   }

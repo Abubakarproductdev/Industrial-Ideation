@@ -90,17 +90,18 @@ function solidColour(css) {
   return n && (n[3] ?? 1) > 0.5 ? n.slice(0, 3) : null;
 }
 
-// y: the middle of the letter; pictures are read just above and just below it
+// How bright it is behind a letter. y: the middle of the letter; pictures are
+// read just above and just below it.
 function behind(x, y) {
   for (const el of document.elementsFromPoint(x, y)) {
     if (el.closest(".site-header")) continue;
     if (el.tagName === "IMG") {
       const found = [pictureColour(el, x, y - 5), pictureColour(el, x, y + 4)].filter(Boolean);
-      if (found.length) return { value: found.reduce((t, c) => t + light(c), 0) / found.length, photo: true };
+      if (found.length) return found.reduce((t, c) => t + light(c), 0) / found.length;
     } else {
       // the labels on the product photos are painted on a layer of their own
       const colour = solidColour(getComputedStyle(el)) ?? (el.matches(".chip") && solidColour(getComputedStyle(el, "::before")));
-      if (colour) return { value: light(colour), page: el.matches(".tile, .chip") ? null : colour };
+      if (colour) return light(colour);
     }
   }
   return null;
@@ -112,24 +113,53 @@ function light([r, g, b]) {
   return Math.sqrt(0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b));
 }
 
+// ── Page text passing under the bar ────────────────────────────────────
+// The glass is clear, so words behind it would run through the menu. They fade
+// out while they are under the bar; photos and button shapes stay in view.
+function pageText() {
+  const found = new Set();
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const el = walker.currentNode.parentElement;
+    if (!walker.currentNode.data.trim() || el.closest("[role=dialog], .site-header, .tile, .chip, script, style, noscript, svg")) continue;
+    // a paragraph fades as one, not each bold word in it by itself
+    let top = el;
+    for (let up = el.parentElement; up && up !== document.body; up = up.parentElement) {
+      if ([...up.childNodes].some((n) => n.nodeType === 3 && n.data.trim())) top = up;
+    }
+    found.add(top);
+  }
+  return [...found];
+}
+
+function fadeUnder(bar, texts) {
+  const b = bar.getBoundingClientRect();
+  const boxes = texts.map((el) => el.getBoundingClientRect());
+  texts.forEach((el, i) => {
+    const t = boxes[i];
+    const under = t.bottom > b.top && t.top < b.bottom && t.right > b.left && t.left < b.right;
+    if (!under && !el.classList.contains("is-under-bar")) return;
+    el.classList.toggle("is-under-bar", under);
+    if (!under) return;
+    el.style.setProperty("--bar-y", `${b.top - t.top}px`);
+    el.style.setProperty("--bar-x", `${b.left - t.left}px`);
+    el.style.setProperty("--bar-w", `${b.width}px`);
+    el.style.setProperty("--bar-h", `${b.height}px`);
+  });
+}
+
 // Gives every letter and icon in the bar black or white, whichever is clearer on
-// what is behind it. Over plain page the glass takes the page's own colour, so page
-// text does not run through the menu; over photos it is fully clear.
+// what is behind it. The glass itself never changes.
 export function matchBackground(bar) {
   const look = () => {
     const box = bar.getBoundingClientRect();
     if (!box.width || document.hidden) return;
-    let photo = false;
-    let page = null;
     const seen = [];
     for (const el of bar.querySelectorAll("[data-adapts]")) {
       const r = el.getBoundingClientRect();
       if (!r.width) continue;
-      const hit = behind(r.left + r.width / 2, r.top + r.height / 2);
-      if (!hit) continue;
-      photo ||= !!hit.photo;
-      page = hit.page ?? page;
-      seen.push({ el, word: el.parentElement, value: hit.value });
+      const value = behind(r.left + r.width / 2, r.top + r.height / 2);
+      if (value !== null) seen.push({ el, word: el.parentElement, value });
     }
     seen.forEach(({ el, word, value }, i) => {
       // lean on the letters either side, so a word does not turn speckled
@@ -139,22 +169,27 @@ export function matchBackground(bar) {
       const on = v < (el.dataset.on === "dark" ? 0.45 : 0.39) ? "dark" : "light";
       if (el.dataset.on !== on) el.dataset.on = on;
     });
-    bar.classList.toggle("is-over-photo", photo);
-    bar.classList.toggle("is-over-dark", seen.filter((n) => n.el.dataset.on === "dark").length > seen.length / 2);
-    if (page) bar.style.setProperty("--page", `rgb(${page.join(" ")})`);
+  };
+  let texts = [];
+  const refresh = () => {
+    look();
+    if (document.hidden) return;
+    texts = pageText();
+    fadeUnder(bar, texts);
   };
   let waiting = 0;
   const soon = () => {
+    fadeUnder(bar, texts);
     waiting ||= setTimeout(() => {
       waiting = 0;
       look();
     }, 80);
   };
-  look();
+  refresh();
   addEventListener("scroll", soon, { passive: true });
   addEventListener("resize", soon);
   // catches page changes, the theme switch and photos that finish loading
-  const timer = setInterval(look, 700);
+  const timer = setInterval(refresh, 700);
   return () => {
     removeEventListener("scroll", soon);
     removeEventListener("resize", soon);
