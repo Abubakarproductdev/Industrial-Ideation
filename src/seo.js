@@ -43,6 +43,7 @@ const PROJECT_SEO = {
   "boat-design": ["Boat Design Rendering: Leisure Boat ZD 12.8", "Photorealistic 3D boat rendering of the ZD 12.8, a closed-deck leisure boat. Exterior views, materials and lighting prepared for presentation and marketing."],
   "spam-packaging": ["Food Packaging Design and 3D Rendering", "Food packaging design with bold graphics and a practical structure, planned for die-cutting and shown in photoreal renders and a product animation."],
   greenhouse: ["Greenhouse Design and 3D Rendering", "Greenhouse concept shown in realistic 3D renders that explain natural light, heat trapping and the greenhouse effect for education and presentations."],
+  "bicycle-design": ["Bicycle Design: Headlight and Storage", "Bicycle design project with redesigned headlights and storage compartments, shown in photoreal 3D renders with full views and close-ups of the details."],
   "autofade-trimmer": ["Hair Trimmer Design: AutoFade Prototype", "Hair trimmer design with a sensor that sets the cutting length automatically. Dual-motor mechanism, prototype plan and a housing made for injection moulding."],
   "heated-hair-brush": ["Heated Hair Brush Product Design", "Product design of a heated round hair brush with boar bristles, a walnut handle and a ceramic barrel, with drawings and a manufacturable handle."],
   "waterproof-trash-can": ["Cup-Holder Car Trash Can Design", "Design of a compact waterproof car trash can that fits a cup holder, taken from concept render to in-car mock-ups and a tested physical prototype."],
