@@ -27,6 +27,7 @@ const imageAlt = {
   "/studio/autofade-hair-trimmer-top-view-tall.jpg": "Hair trimmer seen from above, showing the inset display window",
   "/studio/trimmer-1.jpg": "Exploded view of the AutoFade trimmer: motor, blade carriage, housing halves, display and circuit board",
   "/Car Trash Can/in-car-cover.jpg": "Hand pressing the lid of a black and copper car trash can sitting in a cup holder",
+  "/studio/bicycle-design-main.jpg": "Side profile of a matt black bicycle on black, with a round headlight, a storage compartment in the frame and rear saddlebags",
   "/studio/bicycle-design-hero.jpg": "Matt black bicycle with a round headlight, a storage compartment in the frame and leather saddlebags, seen from the front three-quarter",
   "/studio/bicycle-design-side-view.jpg": "Side view of the black bicycle showing the frame compartment, saddlebags and long, low frame",
   "/studio/bicycle-design-headlight-tall.jpg": "Close-up of the bicycle's round headlight with its ribbed lens, mounted on the front fork",
@@ -127,9 +128,9 @@ export const projects = [
     tag: "product",
     description:
       "A classic-style bicycle with redesigned headlights and storage compartments, shown in a full set of photoreal renders.",
-    cover: "/studio/bicycle-design-side-view.jpg",
+    cover: "/studio/bicycle-design-main.jpg",
     media: [
-      "/studio/bicycle-design-side-view.jpg",
+      "/studio/bicycle-design-main.jpg",
       "/studio/bicycle-design-hero.jpg",
       "/studio/bicycle-design-headlight-tall.jpg",
       "/studio/bicycle-design-front-wheel-tall.jpg",
@@ -139,12 +140,13 @@ export const projects = [
       "/studio/bicycle-design-rear-tall.jpg",
       "/studio/bicycle-design-handlebar-display.jpg",
       "/studio/bicycle-design-drivetrain.jpg",
+      "/studio/bicycle-design-side-view.jpg",
     ],
     caseStudy: [
       { title: "Goal", content: "Redesign the headlights and the storage compartments of the bicycle." },
       { title: "Headlights", content: "A round, classic-style headlight with a ribbed lens, mounted between the fork legs." },
       { title: "Storage", list: ["A closed compartment set into the frame, below the tank", "A saddlebag on each side of the rear rack"] },
-      { title: "Outcome", content: "The redesigned bicycle shown in ten renders: full views from the front, side and rear, and close-ups of the details." },
+      { title: "Outcome", content: "The redesigned bicycle shown in a set of renders: full views from the front, side and rear, and close-ups of the details." },
     ],
   },
 
@@ -523,7 +525,7 @@ const covers = {
   "boat-design": [2.12, "#acacac"],
   "spam-packaging": [0.75],
   greenhouse: [1.79],
-  "bicycle-design": [1.78],
+  "bicycle-design": [1.78, "#000"],
   "autofade-trimmer": [0.8],
   "perfume-bottle": [0.8, "#dad9d7"],
   "heated-hair-brush": [1.5, "#dad9d7"],
@@ -545,7 +547,6 @@ const covers = {
 // Portfolio cards are 3:4 portraits; projects whose cover is a wide photo can
 // use one of their portrait images there instead.
 const cards = {
-  "bicycle-design": "/studio/bicycle-design-front-tall.jpg",
   "oil-massager": "/studio/wall-mounted-oil-sprayer-dark-tall.jpg",
   "retractable-marker": "/studio/retractable-marker-extended-retracted-tall.jpg",
 };
@@ -625,6 +626,7 @@ export const categoryShort = (id) =>
 // (the photo is cropped to fit, or shown whole on its backdrop if it has one).
 // { stack: [...] } puts tiles one above the other in a single column.
 export const homeRows = [
+  [{ slug: "bicycle-design" }],
   [{ slug: "water-flosser-mold" }, { slug: "smart-infant-chair" }],
   [{ slug: "wooden-powerbank" }, { slug: "spam-packaging" }],
   [{ slug: "autofade-trimmer" }, { slug: "oil-massager" }],

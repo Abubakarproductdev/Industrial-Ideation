@@ -191,6 +191,8 @@ function render({ p, cs, story, images }, img) {
   }
 
   const cover = img.get(coverOf(p));
+  // a wide product on an even backdrop is shown whole, never cut at the ends
+  const whole = p.plate && cover?.ar > 1.5;
   const logo = pathToFileURL(pub("/logos/dfabrio-mark.png")).href;
 
   return `<!doctype html>
@@ -276,7 +278,7 @@ function render({ p, cs, story, images }, img) {
     <p class="cover__kicker">${esc(p.discipline)}</p>
     <h1 class="cover__title">${esc(p.title)}</h1>
     <p class="cover__lede">${esc(p.description)}</p>
-    <div class="cover__img">${cover ? `<img src="${cover.url}" alt="">` : ""}</div>
+    <div class="cover__img"${whole ? ` style="background:${p.plate}"` : ""}>${cover ? `<img src="${cover.url}" alt=""${whole ? ' style="object-fit:contain"' : ""}>` : ""}</div>
     <div class="cover__foot"><span>Industrial design &amp; product engineering</span><span>Dfabrio Studio</span></div>
   </section>
   ${sections.join("\n")}
