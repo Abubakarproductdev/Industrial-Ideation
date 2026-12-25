@@ -12,7 +12,7 @@ import {
   onMount,
   splitProps,
 } from "solid-js";
-import { BEND, canBend, matchBackground, waterLens } from "./glass";
+import { matchBackground } from "./glass";
 import Lenis from "@studio-freight/lenis";
 import {
   altFor,
@@ -433,7 +433,7 @@ function toggleTheme() {
   setTheme(next);
   document.documentElement.dataset.theme = next;
   // browser bar on phones
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#000000" : "#fafafa");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#000000" : "#f5f5f5");
   try {
     localStorage.setItem("theme", next);
   } catch {}
@@ -452,53 +452,33 @@ const menuItems = [
 const isCurrent = (href) =>
   href === "/" ? route().path === "/" : route().path === href || route().path.startsWith(`${href}/`);
 
-if (canBend) document.documentElement.classList.add("can-bend");
-
-// one span per letter, so each can turn black or white on its own (glass.js)
-const letters = (text) => <span>{[...text].map((c) => (c === " " ? " " : <span data-adapts>{c}</span>))}</span>;
+// blur strength, where it starts to weaken and where it is gone (px from the top)
+const blurSteps = [
+  [1, 84, 96],
+  [2, 76, 90],
+  [4, 68, 84],
+  [8, 60, 76],
+  [16, 54, 70],
+  [28, 46, 62],
+];
 
 function Header(props) {
   let bar;
-  const [lens, setLens] = createSignal(null);
-  onMount(() => {
-    onCleanup(matchBackground(bar));
-    if (!canBend) return;
-    const fit = () => {
-      const w = Math.round(bar.offsetWidth);
-      const h = Math.round(bar.offsetHeight);
-      if (w && h && (lens()?.w !== w || lens()?.h !== h)) setLens({ w, h, map: waterLens(w, h) });
-    };
-    const watch = new ResizeObserver(fit);
-    watch.observe(bar);
-    onCleanup(() => watch.disconnect());
-  });
+  onMount(() => onCleanup(matchBackground(bar)));
 
   return (
     <header class="site-header" ref={bar}>
-      <Show when={lens()}>
-        <svg class="site-header__lens" width="0" height="0" aria-hidden="true">
-          <filter
-            id="water"
-            filterUnits="userSpaceOnUse"
-            x="0"
-            y="0"
-            width={lens().w}
-            height={lens().h}
-            color-interpolation-filters="sRGB"
-          >
-            <feImage href={lens().map} x="0" y="0" width={lens().w} height={lens().h} result="lens" />
-            <feDisplacementMap in="SourceGraphic" in2="lens" scale={BEND} xChannelSelector="R" yChannelSelector="G" />
-            {/* half a pixel, only to smooth the jagged steps the bending leaves */}
-            <feGaussianBlur stdDeviation="0.5" />
-          </filter>
-        </svg>
-      </Show>
-      <Link href="/" class="wordmark" aria-label="Dfabrio home">
-        <span class="wordmark__mark" data-adapts>
+      <div class="site-header__blur" aria-hidden="true">
+        <For each={blurSteps}>
+          {([b, from, to]) => <i style={{ "--b": `${b}px`, "--from": `${from}px`, "--to": `${to}px` }} />}
+        </For>
+      </div>
+      <Link href="/" class="wordmark" data-adapts>
+        <span class="wordmark__mark">
           <LogoMark />
           <LogoMark light />
         </span>
-        {letters("Dfabrio")}
+        Dfabrio
       </Link>
       <nav class="site-nav" aria-label="Primary">
         <For each={menuItems.slice(1, -1)}>
@@ -506,11 +486,11 @@ function Header(props) {
             <Link
               href={item.href}
               class="site-nav__link"
-              aria-label={item.label}
+              data-adapts
               classList={{ "is-current": isCurrent(item.href) }}
               aria-current={isCurrent(item.href) ? "page" : undefined}
             >
-              {letters(item.label)}
+              {item.label}
             </Link>
           )}
         </For>
@@ -685,6 +665,7 @@ function TitleSection() {
           D<span class="hero__mark">fab</span>rio
         </span>
       </h1>
+      <p class="hero__line">We take products from rough concepts to production</p>
       <div class="btn-row hero__actions">
         <Link href="/contact" class="btn">
           Start a project

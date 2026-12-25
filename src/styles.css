@@ -4,7 +4,7 @@
 :root {
   --ink: #14181f;
   --paper: #ffffff;
-  --page: linear-gradient(180deg, #fafafa, #e8e8e8);
+  --page: linear-gradient(180deg, #f5f5f5, #e0e0e0);
   --text-2: #353a43;
   --muted: #555b65;
   --plate: #f0f0f2;
@@ -20,7 +20,7 @@
 
   --radius: 16px;
   --radius-lg: 28px;
-  --header-h: 88px; /* the floating bar plus the gap above it */
+  --header-h: 88px; /* the header bar and most of the blur fading out below it */
 
   --font: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   /* One thin face everywhere: headings take the wordmark's weight, and small
@@ -48,7 +48,7 @@ html.is-locked {
 }
 
 html {
-  background: #f1f1f1; /* the middle of the gradient, for overscroll */
+  background: #ebebeb; /* the middle of the gradient, for overscroll */
 }
 /* The page background: one soft light-grey fade the height of the screen. It
    stays put while the page scrolls, so every page looks the same throughout. */
@@ -178,66 +178,47 @@ button {
 }
 
 /* ── Header ─────────────────────────────────────────────────────────── */
-/* A floating pill of clear water: the same trace of shade over everything, page
-   or photo, light or dark, just enough to show the shape. Only the text changes,
-   black or white to suit what is behind it (see glass.js). */
+/* A plain full-width bar with no colour of its own. The page behind it is
+   strongly blurred at the top and comes back into focus just below the text.
+   The text turns black or white to suit what is behind it (see glass.js). */
 .site-header {
   --bar-text: #000;
   position: fixed;
-  top: 16px;
-  /* centred with margins, not a transform: a half-pixel shift blurs the text */
-  inset-inline: 0;
-  margin-inline: auto;
+  inset: 0 0 auto 0;
   z-index: 50;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
   gap: 16px;
-  width: min(920px, 100% - 2 * var(--gutter));
-  height: 62px;
-  padding: 0 10px 0 28px;
+  height: 72px;
+  padding: 0 var(--gutter);
   color: var(--bar-text);
 }
-/* the glass sits on its own layer behind the text, so the text stays sharp */
-.site-header::before {
-  content: "";
+.site-header .wordmark {
+  justify-self: start;
+}
+/* Each layer blurs more than the one before and stops a little higher up, so
+   the blur itself weakens on the way down instead of fading out like a tint. */
+.site-header__blur {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: -1;
+  height: 96px;
+  pointer-events: none;
+}
+.site-header__blur i {
   position: absolute;
   inset: 0;
-  z-index: -1;
-  border-radius: 999px;
-  background: rgba(125, 140, 160, 0.12);
-}
-.can-bend .site-header::before {
-  backdrop-filter: url(#water);
-}
-/* page words fade while they pass behind the clear bar (see glass.js) */
-.is-under-bar:not(.btn) {
-  mask-image:
-    linear-gradient(
-      to bottom,
-      #000 var(--bar-y),
-      transparent calc(var(--bar-y) + 12px),
-      transparent calc(var(--bar-y) + var(--bar-h) - 12px),
-      #000 calc(var(--bar-y) + var(--bar-h))
-    ),
-    linear-gradient(
-      to right,
-      #000 var(--bar-x),
-      transparent calc(var(--bar-x) + 24px),
-      transparent calc(var(--bar-x) + var(--bar-w) - 24px),
-      #000 calc(var(--bar-x) + var(--bar-w))
-    );
-}
-.btn.is-under-bar {
-  color: transparent;
-}
-.site-header__lens {
-  position: absolute;
+  -webkit-backdrop-filter: blur(var(--b));
+  backdrop-filter: blur(var(--b));
+  -webkit-mask-image: linear-gradient(to bottom, #000 var(--from), transparent var(--to));
+  mask-image: linear-gradient(to bottom, #000 var(--from), transparent var(--to));
 }
 .site-header [data-adapts] {
   color: var(--bar-text);
   transition:
     color 0.2s,
+    background-color 0.3s,
     opacity 0.3s;
 }
 .wordmark__mark {
@@ -257,10 +238,11 @@ button {
   display: block;
 }
 @media (prefers-reduced-transparency: reduce) {
-  .site-header::before,
-  .can-bend .site-header::before {
+  .site-header {
     background: var(--paper);
-    backdrop-filter: none;
+  }
+  .site-header__blur {
+    display: none;
   }
   .site-header [data-adapts] {
     color: var(--ink);
@@ -520,7 +502,7 @@ button {
 }
 .hero__name {
   display: block;
-  font-size: min(17.8cqw, 44.8svh);
+  font-size: min(14.24cqw, 35.8svh);
   white-space: nowrap;
   letter-spacing: -0.03em;
   line-height: 0.92;
@@ -537,9 +519,15 @@ button {
   background: var(--accent);
   color: #fff;
 }
+.hero__line {
+  margin-top: clamp(24px, 2.6vw, 40px);
+  font-size: clamp(13px, 1.04vw, 16px);
+  color: var(--text-2);
+  text-wrap: balance;
+}
 .hero__actions {
   justify-content: center;
-  margin-top: clamp(36px, 4.4vw, 64px);
+  margin-top: clamp(28px, 2.8vw, 40px);
 }
 
 /* ── Sections ───────────────────────────────────────────────────────── */
@@ -943,7 +931,6 @@ button {
   width: 100%;
   max-height: 86vh;
   object-fit: contain;
-  background: var(--plate);
 }
 .zoom {
   display: block;
@@ -2812,6 +2799,7 @@ button {
 
 /* ── Header actions (theme + menu) ──────────────────────────────────── */
 .site-header__actions {
+  justify-self: end;
   display: flex;
   align-items: center;
   gap: 2px;
@@ -2823,6 +2811,9 @@ button {
   display: none;
 }
 @media (max-width: 960px) {
+  .site-header {
+    grid-template-columns: 1fr auto;
+  }
   .site-nav {
     display: none;
   }
@@ -2879,7 +2870,7 @@ html[data-theme="dark"] {
 }
 [data-theme="dark"] .seg__btn,
 [data-theme="dark"] .story__path a {
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(255, 255, 255, 0.78);
 }
 [data-theme="dark"] .seg__btn:hover,
 [data-theme="dark"] .story__path a:hover {
@@ -2891,7 +2882,7 @@ html[data-theme="dark"] {
   color: #000;
 }
 [data-theme="dark"] .seg__count {
-  color: rgba(255, 255, 255, 0.38);
+  color: rgba(255, 255, 255, 0.6);
 }
 [data-theme="dark"] .seg__btn.is-active .seg__count {
   color: rgba(0, 0, 0, 0.6);
@@ -2900,7 +2891,7 @@ html[data-theme="dark"] {
   color: rgba(255, 255, 255, 0.75);
 }
 [data-theme="dark"] .search {
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(255, 255, 255, 0.75);
 }
 [data-theme="dark"] .search:focus-within {
   box-shadow: 0 0 0 2px var(--accent);
@@ -2909,7 +2900,7 @@ html[data-theme="dark"] {
   color: #fff;
 }
 [data-theme="dark"] .search input::placeholder {
-  color: rgba(255, 255, 255, 0.42);
+  color: rgba(255, 255, 255, 0.7);
 }
 [data-theme="dark"] .tile__meta {
   color: #f2f2f2;
@@ -2997,4 +2988,117 @@ html[data-theme="dark"] {
 }
 .pdf-btn:hover svg {
   color: var(--on-accent);
+}
+
+/* ── Phones ─────────────────────────────────────────────────────────── */
+/* The wordmark runs the full width; all other text is a step smaller than on
+   a computer. Keep this last, so it wins over the sizes above. */
+@media (max-width: 640px) {
+  .hero__name {
+    font-size: 25.4cqw;
+  }
+  .btn {
+    min-height: 46px;
+    padding: 0 18px;
+  }
+  .h1,
+  .menu__link,
+  .project__title,
+  .cs-hero__title,
+  .portfolio__title,
+  .story__title {
+    font-size: 28px;
+  }
+  .cta-panel__title {
+    font-size: 27px;
+  }
+  .next__title,
+  .cta__link {
+    font-size: 24px;
+  }
+  .h2,
+  .chapter__title,
+  .process-band__title {
+    font-size: 23px;
+  }
+  .stage__title {
+    font-size: 21px;
+  }
+  .footer__logo,
+  .case-card__title,
+  .cta__link--email,
+  .faq__item summary::after {
+    font-size: 19px;
+  }
+  .story-card__title {
+    font-size: 18px;
+  }
+  .service__title,
+  .group__title {
+    font-size: 17px;
+  }
+  .includes__item h3 {
+    font-size: 16px;
+  }
+  .lede,
+  .wordmark,
+  .about__body p,
+  .project__lede,
+  .case__row dt,
+  .case__row dd,
+  .step__text p,
+  .cs-hero__sum,
+  .chapter p,
+  .chapter__list li,
+  .ticks li,
+  .cta-panel p,
+  .review blockquote,
+  .contact__steps strong,
+  .faq__item summary,
+  .process-band__lede,
+  .portfolio__lede,
+  .story-link__title,
+  .story__lede,
+  .stage__text p {
+    font-size: 15px;
+  }
+  .link-arrow,
+  .link-under,
+  .site-nav__link,
+  .site-header .btn,
+  .btn,
+  .footer__link,
+  .case-card__sum,
+  .cs-facts dd,
+  .cs-toc a,
+  .chapter__table table,
+  .service__n,
+  .service p,
+  .includes__item p,
+  .contact__steps span,
+  .faq__item p,
+  .footer__email,
+  .group__name,
+  .card__name {
+    font-size: 14px;
+  }
+  .btn--small,
+  .work__bar,
+  .chip,
+  .tile__meta,
+  .seg__btn,
+  .back,
+  .footer__brand p,
+  .case-card__cta,
+  .review figcaption,
+  .group__blurb,
+  .group__all,
+  .group__count,
+  .story-card__cta,
+  .filter-note,
+  .filter-note .link-under,
+  .story__path a,
+  .pdf-btn {
+    font-size: 13px;
+  }
 }
