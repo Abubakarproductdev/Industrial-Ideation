@@ -683,14 +683,8 @@ function TitleSection() {
       <h1 class="hero__title">
         <span class="hero__name">
           D<span class="hero__mark">fab</span>rio
-        </span>{" "}
-        <span class="hero__tag">Consumer product design &amp; engineering</span>
+        </span>
       </h1>
-      <p class="hero__lede">
-        Dfabrio is a product design and engineering studio for startups and consumer brands. We take products from{" "}
-        <strong>first sketch</strong> to <strong>working prototype</strong> and{" "}
-        <strong>production-ready files</strong>.
-      </p>
       <div class="btn-row hero__actions">
         <Link href="/contact" class="btn">
           Start a project

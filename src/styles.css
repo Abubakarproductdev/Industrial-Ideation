@@ -482,15 +482,18 @@ button {
   align-items: center;
   padding: calc(var(--header-h) + clamp(56px, 11vh, 128px)) var(--gutter) clamp(48px, 8vh, 88px);
   text-align: center;
+  /* soft light grey, a touch darker towards the bottom */
+  background: linear-gradient(180deg, #fafafa, #e8e8e8);
+}
+/* the grey carries on behind the products, then eases back to the page */
+.work--home {
+  background: linear-gradient(180deg, #e8e8e8, var(--paper));
 }
 .hero > * {
   animation: hero-in 0.9s var(--ease-out) both;
 }
-.hero__lede {
-  animation-delay: 0.08s;
-}
 .hero__actions {
-  animation-delay: 0.16s;
+  animation-delay: 0.08s;
 }
 @keyframes hero-in {
   from {
@@ -501,12 +504,12 @@ button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  font-weight: 600;
+  font-weight: 200;
 }
 .hero__name {
   display: block;
   font-size: clamp(56px, 12vw, 200px);
-  letter-spacing: -0.05em;
+  letter-spacing: -0.03em;
   line-height: 0.92;
   text-transform: uppercase;
 }
@@ -515,45 +518,15 @@ button {
    to leave an even margin all round. */
 .hero__mark {
   display: inline-block;
-  padding: 0.08em 0.089em 0.08em 0.016em;
+  padding: 0.08em 0.07em 0.08em 0.02em;
   margin: 0 0.04em;
   line-height: 0.7;
   background: var(--accent);
   color: #fff;
 }
-/* short orange rule, then the line that says what the studio does */
-.hero__tag {
-  display: block;
-  margin-top: clamp(24px, 2.6vw, 40px);
-  font-size: clamp(12px, 1vw, 15px);
-  letter-spacing: 0.14em;
-  line-height: 1.35;
-  text-transform: uppercase;
-  text-wrap: balance;
-  color: var(--accent);
-}
-.hero__tag::before {
-  content: "";
-  display: block;
-  width: 56px;
-  height: 2px;
-  margin: 0 auto 18px;
-  background: currentColor;
-}
-.hero__lede {
-  max-width: 56ch;
-  margin-top: 26px;
-  font-size: clamp(16px, 1.3vw, 19px);
-  line-height: 1.65;
-  color: var(--muted);
-  text-wrap: pretty;
-}
-.hero__lede strong {
-  font-weight: 500;
-  color: var(--ink);
-}
 .hero__actions {
   justify-content: center;
+  margin-top: clamp(36px, 4.4vw, 64px);
 }
 
 /* ── Sections ───────────────────────────────────────────────────────── */
@@ -2955,6 +2928,9 @@ html[data-theme="dark"] {
 [data-theme="dark"] .hero,
 [data-theme="dark"] .page {
   background: radial-gradient(58% 560px at 50% 0, rgba(255, 255, 255, 0.13), transparent 100%) no-repeat;
+}
+[data-theme="dark"] .work--home {
+  background: none;
 }
 /* black text would vanish on a black page, so the dark bar uses white */
 [data-theme="dark"] .site-header {
