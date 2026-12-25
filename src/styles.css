@@ -4,11 +4,11 @@
 :root {
   --ink: #14181f;
   --paper: #ffffff;
-  --text-2: #4a505a;
-  --muted: #686e78;
+  --page: linear-gradient(180deg, #fafafa, #e8e8e8);
+  --text-2: #353a43;
+  --muted: #555b65;
   --plate: #f0f0f2;
-  --soft: #f5f5f7; /* soft-grey bands */
-  --card: #ffffff; /* cards on those bands */
+  --card: #ffffff;
   --line: rgba(20, 24, 31, 0.12);
   --line-dark: rgba(255, 255, 255, 0.12);
 
@@ -23,6 +23,10 @@
   --header-h: 88px; /* the floating bar plus the gap above it */
 
   --font: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* One thin face everywhere: headings take the wordmark's weight, and small
+     text is one step heavier so it stays readable. */
+  --thin: 200;
+  --light: 300;
   --gutter: clamp(16px, 3.2vw, 48px);
   --max: 1440px;
   --tile-gap: 10px;
@@ -43,10 +47,23 @@ html.is-locked {
   overflow: hidden;
 }
 
+html {
+  background: #f1f1f1; /* the middle of the gradient, for overscroll */
+}
+/* The page background: one soft light-grey fade the height of the screen. It
+   stays put while the page scrolls, so every page looks the same throughout. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--page);
+  pointer-events: none;
+}
 body {
-  background: var(--paper);
   color: var(--ink);
   font-family: var(--font);
+  font-weight: var(--light);
   line-height: 1.5;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
@@ -86,7 +103,7 @@ button {
 /* ── Type ───────────────────────────────────────────────────────────── */
 .h1 {
   font-size: clamp(34px, 4.4vw, 60px);
-  font-weight: 500;
+  font-weight: var(--thin);
   letter-spacing: -0.03em;
   line-height: 1.1;
   max-width: 20ch;
@@ -94,7 +111,7 @@ button {
 }
 .h2 {
   font-size: clamp(26px, 2.7vw, 38px);
-  font-weight: 500;
+  font-weight: var(--thin);
   letter-spacing: -0.03em;
   line-height: 1.15;
 }
@@ -114,7 +131,7 @@ button {
   align-items: center;
   gap: 8px;
   font-size: 15px;
-  font-weight: 500;
+  font-weight: var(--light);
 }
 .link-arrow svg {
   transition: transform 0.45s var(--ease-out);
@@ -132,7 +149,7 @@ button {
   gap: 8px;
   padding-bottom: 5px;
   font-size: 15px;
-  font-weight: 500;
+  font-weight: var(--light);
   background:
     linear-gradient(var(--accent), var(--accent)) 0 100% / 0 1px no-repeat,
     linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
@@ -260,7 +277,7 @@ button {
   padding: 0 16px;
   border-radius: 999px;
   font-size: 15px;
-  font-weight: 500;
+  font-weight: var(--light);
   color: var(--bar-text);
   transition: background-color 0.3s;
 }
@@ -287,7 +304,7 @@ button {
   background: var(--accent);
   color: var(--on-accent);
   font-size: 15px;
-  font-weight: 500;
+  font-weight: var(--light);
   text-align: center;
   transition:
     background-color 0.3s,
@@ -347,7 +364,7 @@ button {
   align-items: center;
   gap: 10px;
   font-size: 17px;
-  font-weight: 600;
+  font-weight: var(--light);
   letter-spacing: -0.025em;
   transition: opacity 0.3s;
 }
@@ -426,7 +443,7 @@ button {
 .menu__link {
   position: relative;
   font-size: clamp(34px, min(7vw, 10vh), 76px);
-  font-weight: 500;
+  font-weight: var(--thin);
   letter-spacing: -0.03em;
   line-height: 1.2;
   opacity: 0;
@@ -453,7 +470,7 @@ button {
   top: 0.95em;
   left: -2.4em;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: var(--light);
   letter-spacing: 0.04em;
   color: rgba(255, 255, 255, 0.45);
 }
@@ -472,22 +489,18 @@ button {
 .sheet {
   position: relative;
   z-index: 2;
-  background: var(--paper);
 }
 
 /* ── Hero ───────────────────────────────────────────────────────────── */
+/* fills the first screen, with the wordmark in the middle */
 .hero {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: calc(var(--header-h) + clamp(56px, 11vh, 128px)) var(--gutter) clamp(48px, 8vh, 88px);
+  justify-content: center;
+  min-height: 100svh;
+  padding: calc(var(--header-h) + 24px) var(--gutter) 40px;
   text-align: center;
-  /* soft light grey, a touch darker towards the bottom */
-  background: linear-gradient(180deg, #fafafa, #e8e8e8);
-}
-/* the grey carries on behind the products, then eases back to the page */
-.work--home {
-  background: linear-gradient(180deg, #e8e8e8, var(--paper));
 }
 .hero > * {
   animation: hero-in 0.9s var(--ease-out) both;
@@ -501,14 +514,14 @@ button {
   }
 }
 .hero__title {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  font-weight: 200;
+  container-type: inline-size;
+  width: 100%;
+  font-weight: var(--thin);
 }
 .hero__name {
   display: block;
-  font-size: clamp(56px, 12vw, 200px);
+  font-size: min(17.8cqw, 44.8svh);
+  white-space: nowrap;
   letter-spacing: -0.03em;
   line-height: 0.92;
   text-transform: uppercase;
@@ -541,12 +554,11 @@ button {
 .section--flush {
   padding-top: 0;
 }
-/* full-width soft-grey band with rounded corners, inset like the work tiles */
+/* full-width band, inset like the work tiles */
 .band {
   margin: 0 var(--tile-gap);
   padding: clamp(48px, 6vw, 88px) calc(max(0px, (100% - var(--max)) / 2) + var(--gutter) - var(--tile-gap));
   border-radius: var(--radius-lg);
-  background: var(--soft);
 }
 .section__head {
   display: flex;
@@ -571,7 +583,7 @@ button {
   gap: 16px;
   padding: 0 var(--tile-gap) 16px;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: var(--light);
 }
 .work__all {
   display: inline-flex;
@@ -666,7 +678,7 @@ button {
   overflow: hidden;
   border-radius: 5px;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: var(--light);
   line-height: 16px;
   color: #111;
   isolation: isolate;
@@ -701,7 +713,7 @@ button {
 }
 .tile__meta {
   font-size: 14px;
-  font-weight: 500;
+  font-weight: var(--light);
   color: #111;
   opacity: 0;
   transition: opacity 0.35s var(--ease-quart);
@@ -779,9 +791,9 @@ button {
   border-radius: 6px;
   background: transparent;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: var(--light);
   white-space: nowrap;
-  color: rgba(0, 0, 0, 0.5);
+  color: rgba(0, 0, 0, 0.8);
   cursor: pointer;
   transition:
     background-color 0.3s var(--ease-quart),
@@ -797,7 +809,7 @@ button {
 }
 .seg__count {
   font-size: 13px;
-  color: rgba(0, 0, 0, 0.38);
+  color: rgba(0, 0, 0, 0.65);
 }
 .seg__btn.is-active .seg__count {
   color: var(--label);
@@ -810,7 +822,7 @@ button {
   background: rgba(228, 228, 228, 0.82);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  color: rgba(0, 0, 0, 0.55);
+  color: rgba(0, 0, 0, 0.75);
 }
 .search input {
   width: 100%;
@@ -820,12 +832,12 @@ button {
   background: transparent;
   font: inherit;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: var(--light);
   color: #000;
   outline: none;
 }
 .search input::placeholder {
-  color: rgba(0, 0, 0, 0.42);
+  color: rgba(0, 0, 0, 0.7);
 }
 .search input::-webkit-search-cancel-button {
   display: none;
@@ -910,7 +922,7 @@ button {
 .project__title {
   max-width: 22ch;
   font-size: clamp(34px, 4.4vw, 60px);
-  font-weight: 500;
+  font-weight: var(--thin);
   letter-spacing: -0.03em;
   line-height: 1.1;
 }
@@ -952,7 +964,7 @@ button {
 }
 .case__label {
   font-size: 13px;
-  font-weight: 500;
+  font-weight: var(--light);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--muted);
@@ -975,7 +987,7 @@ button {
 }
 .case__row dt {
   font-size: 16px;
-  font-weight: 600;
+  font-weight: var(--light);
 }
 .case__row dd {
   font-size: 16px;
@@ -1045,7 +1057,7 @@ button {
 }
 .next__label {
   font-size: 13px;
-  font-weight: 500;
+  font-weight: var(--light);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--muted);
@@ -1056,7 +1068,7 @@ button {
   gap: 0.3em;
   margin-top: 16px;
   font-size: clamp(28px, 3.6vw, 52px);
-  font-weight: 500;
+  font-weight: var(--thin);
   letter-spacing: -0.03em;
   line-height: 1.1;
   transition: color 0.3s;
@@ -1123,7 +1135,7 @@ button {
   display: block;
   margin-bottom: 18px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: var(--light);
   letter-spacing: 0.1em;
   color: var(--label);
 }
@@ -1177,7 +1189,7 @@ button {
   gap: 0.25em;
   margin-top: 12px;
   font-size: clamp(28px, 4vw, 56px);
-  font-weight: 500;
+  font-weight: var(--thin);
   letter-spacing: -0.03em;
   line-height: 1;
   transition: color 0.3s;
@@ -1216,7 +1228,7 @@ button {
   align-items: center;
   gap: 14px;
   font-size: 22px;
-  font-weight: 600;
+  font-weight: var(--thin);
   letter-spacing: -0.025em;
 }
 .footer__logo .logo-mark {
@@ -1249,7 +1261,7 @@ button {
   max-width: var(--max);
   margin: clamp(48px, 6vw, 88px) auto 0;
   font-size: clamp(56px, 15.5vw, 232px);
-  font-weight: 600;
+  font-weight: var(--thin);
   letter-spacing: -0.045em;
   line-height: 0.9;
   text-align: center;
@@ -1319,7 +1331,7 @@ button {
   flex-direction: column;
   overflow: hidden;
   border-radius: var(--radius);
-  background: var(--soft);
+  background: var(--card);
   color: var(--ink);
   transition: border-radius 0.35s var(--ease-quart);
 }
@@ -1350,14 +1362,14 @@ button {
 }
 .case-card__num {
   font-size: 12px;
-  font-weight: 500;
+  font-weight: var(--light);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--label);
 }
 .case-card__title {
   font-size: clamp(22px, 2vw, 30px);
-  font-weight: 500;
+  font-weight: var(--thin);
   letter-spacing: -0.025em;
   line-height: 1.2;
 }
@@ -1373,7 +1385,7 @@ button {
   gap: 8px;
   margin-top: 8px;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: var(--light);
   transition: color 0.3s;
 }
 .case-card__cta svg {
@@ -1406,7 +1418,7 @@ button {
 }
 .cs-hero__num {
   font-size: 13px;
-  font-weight: 500;
+  font-weight: var(--light);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--label);
@@ -1415,7 +1427,7 @@ button {
   max-width: 20ch;
   margin-top: 16px;
   font-size: clamp(34px, 4.4vw, 60px);
-  font-weight: 500;
+  font-weight: var(--thin);
   letter-spacing: -0.03em;
   line-height: 1.1;
 }
@@ -1448,14 +1460,14 @@ button {
 .cs-facts dt {
   margin-bottom: 8px;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: var(--light);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted);
 }
 .cs-facts dd {
   font-size: 15px;
-  font-weight: 500;
+  font-weight: var(--light);
   line-height: 1.5;
 }
 
@@ -1481,7 +1493,7 @@ button {
   gap: 14px;
   padding: 8px 0;
   font-size: 15px;
-  font-weight: 500;
+  font-weight: var(--light);
   color: var(--muted);
   transition: color 0.3s;
 }
@@ -1507,14 +1519,14 @@ button {
 .chapter__num {
   display: block;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: var(--light);
   letter-spacing: 0.1em;
   color: var(--label);
 }
 .chapter__title {
   margin: 12px 0 24px;
   font-size: clamp(26px, 2.7vw, 38px);
-  font-weight: 500;
+  font-weight: var(--thin);
   letter-spacing: -0.03em;
   line-height: 1.15;
 }
@@ -1559,7 +1571,7 @@ button {
 .chapter__table th {
   padding: 0 16px 12px 0;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: var(--light);
   letter-spacing: 0.12em;
   text-align: left;
   text-transform: uppercase;
@@ -1575,7 +1587,7 @@ button {
   color: var(--muted);
 }
 .chapter__table td:last-child {
-  font-weight: 500;
+  font-weight: var(--light);
 }
 .chapter__fig {
   margin-top: 32px;
@@ -1695,7 +1707,7 @@ button {
     display: block;
     margin-bottom: 2px;
     font-size: 11px;
-    font-weight: 500;
+    font-weight: var(--light);
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--muted);
@@ -1760,13 +1772,13 @@ button {
 .service__n {
   margin-bottom: clamp(36px, 4vw, 64px);
   font-size: 15px;
-  font-weight: 500;
+  font-weight: var(--light);
   color: var(--label);
 }
 .service__title {
   margin-bottom: 10px;
   font-size: clamp(19px, 1.5vw, 22px);
-  font-weight: 500;
+  font-weight: var(--thin);
   letter-spacing: -0.02em;
 }
 .service p {
@@ -1806,7 +1818,7 @@ button {
 .includes__item h3 {
   margin-bottom: 8px;
   font-size: clamp(18px, 1.4vw, 21px);
-  font-weight: 500;
+  font-weight: var(--thin);
   letter-spacing: -0.02em;
 }
 .includes__item p {
@@ -1846,7 +1858,7 @@ button {
 .cta-panel__title {
   max-width: 18ch;
   font-size: clamp(32px, 4.4vw, 60px);
-  font-weight: 500;
+  font-weight: var(--thin);
   letter-spacing: -0.03em;
   line-height: 1.1;
   text-wrap: balance;
@@ -1876,7 +1888,7 @@ button {
   gap: 28px;
   margin: 0;
   padding: clamp(24px, 2.6vw, 36px);
-  background: var(--plate);
+  background: var(--card);
   border-radius: var(--radius);
 }
 .review blockquote {
@@ -1928,14 +1940,14 @@ button {
   content: "0" counter(step);
   grid-row: span 2;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: var(--light);
   letter-spacing: 0.14em;
   line-height: 1.9;
   color: var(--label);
 }
 .contact__steps strong {
   font-size: 17px;
-  font-weight: 600;
+  font-weight: var(--light);
 }
 .contact__steps span,
 .faq__item p {
@@ -1957,7 +1969,7 @@ button {
   min-height: 44px;
   padding: 18px 0;
   font-size: 17px;
-  font-weight: 500;
+  font-weight: var(--light);
   cursor: pointer;
   list-style: none;
 }
@@ -1968,7 +1980,7 @@ button {
   content: "+";
   flex: none;
   font-size: 22px;
-  font-weight: 400;
+  font-weight: var(--thin);
   color: var(--accent);
   transition: transform 0.3s var(--ease-out);
 }
@@ -1987,7 +1999,7 @@ button {
   display: inline-block;
   margin-top: 18px;
   font-size: 15px;
-  font-weight: 500;
+  font-weight: var(--light);
   transition: color 0.3s;
 }
 .footer__email:hover {
@@ -2036,7 +2048,7 @@ button {
 .group__name {
   margin-bottom: 10px;
   font-size: 15px;
-  font-weight: 500;
+  font-weight: var(--light);
   letter-spacing: -0.01em;
 }
 .group--home .feature {
@@ -2050,7 +2062,7 @@ button {
   margin: 0 0 12px;
   text-align: center;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: var(--light);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
@@ -2066,13 +2078,13 @@ button {
 }
 .group__num {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: var(--light);
   font-variant-numeric: tabular-nums;
   color: var(--label);
 }
 .group__title {
   font-size: clamp(19px, 1.8vw, 24px);
-  font-weight: 600;
+  font-weight: var(--thin);
   letter-spacing: -0.02em;
   line-height: 1.2;
 }
@@ -2088,7 +2100,7 @@ button {
   gap: 8px;
   min-height: 44px;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: var(--light);
   white-space: nowrap;
 }
 .group__count {
@@ -2150,7 +2162,7 @@ button {
   background: linear-gradient(to top, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0));
   color: #fff;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: var(--light);
   letter-spacing: -0.01em;
   line-height: 1.3;
   opacity: 0;
@@ -2191,7 +2203,7 @@ button {
 .story__kicker,
 .story-link__kicker {
   font-size: 12px;
-  font-weight: 600;
+  font-weight: var(--light);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--accent);
@@ -2203,7 +2215,7 @@ button {
 .process-band__title {
   margin-top: 14px;
   font-size: clamp(26px, 2.7vw, 38px);
-  font-weight: 500;
+  font-weight: var(--thin);
   letter-spacing: -0.03em;
   line-height: 1.15;
 }
@@ -2233,14 +2245,14 @@ button {
 }
 .story-card__num {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: var(--light);
   font-variant-numeric: tabular-nums;
   color: var(--accent);
   line-height: 1.9;
 }
 .story-card__title {
   font-size: clamp(20px, 2vw, 26px);
-  font-weight: 600;
+  font-weight: var(--thin);
   letter-spacing: -0.02em;
   line-height: 1.2;
 }
@@ -2257,7 +2269,7 @@ button {
   gap: 8px;
   margin-top: 20px;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: var(--light);
   transition: color 0.3s;
 }
 .story-card__cta svg {
@@ -2346,7 +2358,7 @@ button {
 }
 .portfolio__title {
   font-size: clamp(34px, 4.4vw, 60px);
-  font-weight: 500;
+  font-weight: var(--thin);
   letter-spacing: -0.03em;
   line-height: 1.1;
 }
@@ -2419,7 +2431,7 @@ button {
   align-items: center;
   gap: 8px;
   font-size: clamp(17px, 1.6vw, 21px);
-  font-weight: 600;
+  font-weight: var(--thin);
   letter-spacing: -0.02em;
   transition: color 0.3s;
 }
@@ -2440,7 +2452,7 @@ button {
 .story__title {
   margin-top: 14px;
   font-size: clamp(34px, 4.4vw, 60px);
-  font-weight: 500;
+  font-weight: var(--thin);
   letter-spacing: -0.03em;
   line-height: 1.1;
 }
@@ -2482,13 +2494,13 @@ button {
   border-radius: 5px;
   background: rgba(255, 255, 255, 0.92);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: var(--light);
   color: #111;
 }
 .compare__side figcaption span {
   margin-right: 4px;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: var(--light);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--label);
@@ -2502,7 +2514,7 @@ button {
 }
 .compare__steps {
   font-size: 12px;
-  font-weight: 500;
+  font-weight: var(--light);
   white-space: nowrap;
   color: var(--muted);
 }
@@ -2552,9 +2564,9 @@ button {
   padding: 0 10px;
   border-radius: 6px;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: var(--light);
   white-space: nowrap;
-  color: rgba(0, 0, 0, 0.45);
+  color: rgba(0, 0, 0, 0.75);
   transition:
     background-color 0.3s var(--ease-quart),
     color 0.3s;
@@ -2595,7 +2607,7 @@ button {
 }
 .stage__num {
   font-size: 12px;
-  font-weight: 600;
+  font-weight: var(--light);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--label);
@@ -2603,7 +2615,7 @@ button {
 .stage__title {
   margin: 12px 0 16px;
   font-size: clamp(24px, 2.4vw, 34px);
-  font-weight: 500;
+  font-weight: var(--thin);
   letter-spacing: -0.03em;
   line-height: 1.15;
 }
@@ -2841,10 +2853,11 @@ html[data-theme="dark"] {
   color-scheme: dark;
   --ink: #f2f2f2;
   --paper: #000;
+  --page: #000;
+  background: #000;
   --text-2: #c9c9cc;
   --muted: #9b9ba0;
   --plate: #0e0e10;
-  --soft: #0b0b0c;
   --card: #0e0e10;
   --label: var(--accent);
   --line: rgba(255, 255, 255, 0.13);
@@ -2929,9 +2942,6 @@ html[data-theme="dark"] {
 [data-theme="dark"] .page {
   background: radial-gradient(58% 560px at 50% 0, rgba(255, 255, 255, 0.13), transparent 100%) no-repeat;
 }
-[data-theme="dark"] .work--home {
-  background: none;
-}
 /* black text would vanish on a black page, so the dark bar uses white */
 [data-theme="dark"] .site-header {
   --bar-text: #fff;
@@ -2969,7 +2979,7 @@ html[data-theme="dark"] {
   border: 1px solid var(--line);
   border-radius: 999px;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: var(--light);
   color: var(--ink);
   transition:
     background-color 0.3s var(--ease-quart),

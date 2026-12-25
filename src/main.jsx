@@ -433,7 +433,7 @@ function toggleTheme() {
   setTheme(next);
   document.documentElement.dataset.theme = next;
   // browser bar on phones
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#000000" : "#ffffff");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#000000" : "#fafafa");
   try {
     localStorage.setItem("theme", next);
   } catch {}
