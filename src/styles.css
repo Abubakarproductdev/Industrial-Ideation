@@ -48,6 +48,7 @@ html.is-locked {
 }
 
 html {
+  color-scheme: only light; /* stops browsers darkening the page themselves */
   background: #ebebeb; /* the middle of the gradient, for overscroll */
 }
 /* The page background: one soft light-grey fade the height of the screen. It
@@ -2797,15 +2798,12 @@ button {
   margin-top: clamp(64px, 8vw, 120px);
 }
 
-/* ── Header actions (theme + menu) ──────────────────────────────────── */
+/* ── Header actions (button + menu) ─────────────────────────────────── */
 .site-header__actions {
   justify-self: end;
   display: flex;
   align-items: center;
   gap: 2px;
-}
-.site-header__actions .icon-btn--theme {
-  margin-right: 6px;
 }
 .icon-btn--menu {
   display: none;
@@ -2828,122 +2826,12 @@ button {
   .site-header__cta {
     display: none;
   }
-  .site-header__actions .icon-btn--theme {
-    margin-right: 0;
-  }
   .hero__actions {
     width: 100%;
   }
   .hero__actions .btn {
     flex: 1 1 auto;
   }
-}
-
-/* ── Dark theme ─────────────────────────────────────────────────────── */
-html[data-theme="dark"] {
-  color-scheme: dark;
-  --ink: #f2f2f2;
-  --paper: #000;
-  --page: #000;
-  background: #000;
-  --text-2: #c9c9cc;
-  --muted: #9b9ba0;
-  --plate: #0e0e10;
-  --card: #0e0e10;
-  --label: var(--accent);
-  --line: rgba(255, 255, 255, 0.13);
-
-  /* Polished black, like piano lacquer: a soft light falls on the top left
-     corner, the panel fades to true black, and the top edge catches light. */
-  --gloss:
-    radial-gradient(110% 130% at 8% -30%, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06) 40%, transparent 66%),
-    linear-gradient(180deg, #161618, #050506 72%);
-  --gloss-band:
-    radial-gradient(75% 380px at 50% 0, rgba(255, 255, 255, 0.1), transparent 100%),
-    linear-gradient(180deg, #0f0f11, #030303 520px);
-  --gloss-edge: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
-}
-[data-theme="dark"] .seg,
-[data-theme="dark"] .search,
-[data-theme="dark"] .story__path ol {
-  background: rgba(20, 20, 22, 0.86);
-}
-[data-theme="dark"] .seg__btn,
-[data-theme="dark"] .story__path a {
-  color: rgba(255, 255, 255, 0.78);
-}
-[data-theme="dark"] .seg__btn:hover,
-[data-theme="dark"] .story__path a:hover {
-  color: #fff;
-}
-[data-theme="dark"] .seg__btn.is-active,
-[data-theme="dark"] .story__path li.is-active a {
-  background: #f2f2f2;
-  color: #000;
-}
-[data-theme="dark"] .seg__count {
-  color: rgba(255, 255, 255, 0.6);
-}
-[data-theme="dark"] .seg__btn.is-active .seg__count {
-  color: rgba(0, 0, 0, 0.6);
-}
-[data-theme="dark"] .story__path li.is-done a {
-  color: rgba(255, 255, 255, 0.75);
-}
-[data-theme="dark"] .search {
-  color: rgba(255, 255, 255, 0.75);
-}
-[data-theme="dark"] .search:focus-within {
-  box-shadow: 0 0 0 2px var(--accent);
-}
-[data-theme="dark"] .search input {
-  color: #fff;
-}
-[data-theme="dark"] .search input::placeholder {
-  color: rgba(255, 255, 255, 0.7);
-}
-[data-theme="dark"] .tile__meta {
-  color: #f2f2f2;
-}
-/* large panels: a wide, quiet reflection along the top */
-[data-theme="dark"] .band,
-[data-theme="dark"] .process-band,
-[data-theme="dark"] .footer {
-  background: var(--gloss-band);
-  box-shadow: var(--gloss-edge);
-}
-/* cards: the full polished finish */
-[data-theme="dark"] .service,
-[data-theme="dark"] .includes__item,
-[data-theme="dark"] .case-card__body,
-[data-theme="dark"] .review,
-[data-theme="dark"] .story-link {
-  background: var(--gloss);
-  box-shadow: var(--gloss-edge);
-}
-[data-theme="dark"] .service,
-[data-theme="dark"] .story-link {
-  border-color: transparent;
-}
-[data-theme="dark"] .service:hover,
-[data-theme="dark"] .story-link:hover {
-  border-color: var(--accent);
-}
-[data-theme="dark"] .hero,
-[data-theme="dark"] .page {
-  background: radial-gradient(58% 560px at 50% 0, rgba(255, 255, 255, 0.13), transparent 100%) no-repeat;
-}
-/* black text would vanish on a black page, so the dark bar uses white */
-[data-theme="dark"] .site-header {
-  --bar-text: #fff;
-}
-[data-theme="dark"] .btn--line {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
-}
-[data-theme="dark"] .seg,
-[data-theme="dark"] .search,
-[data-theme="dark"] .story__path ol {
-  box-shadow: var(--gloss-edge);
 }
 
 /* ── Back link + PDF download bar ───────────────────────────────────── */

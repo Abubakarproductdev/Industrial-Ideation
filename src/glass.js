@@ -113,7 +113,7 @@ export function matchBackground(bar) {
   look();
   addEventListener("scroll", soon, { passive: true });
   addEventListener("resize", soon);
-  // catches page changes, the theme switch and photos that finish loading
+  // catches page changes and photos that finish loading
   const timer = setInterval(look, 700);
   return () => {
     removeEventListener("scroll", soon);
