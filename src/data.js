@@ -27,6 +27,7 @@ const imageAlt = {
   "/studio/autofade-hair-trimmer-top-view-tall.jpg": "Hair trimmer seen from above, showing the inset display window",
   "/studio/trimmer-1.jpg": "Exploded view of the AutoFade trimmer: motor, blade carriage, housing halves, display and circuit board",
   "/Car Trash Can/in-car-cover.jpg": "Hand pressing the lid of a black and copper car trash can sitting in a cup holder",
+  "/water flosser mold design/main-cover.jpg": "Hand holding a white water flosser handle with a hooked top and a metal ring at the base, on black",
   "/studio/bicycle-design-main.jpg": "Side profile of a matt black bicycle on black, with a round headlight, a storage compartment in the frame and rear saddlebags",
   "/studio/bicycle-design-hero.jpg": "Matt black bicycle with a round headlight, a storage compartment in the frame and leather saddlebags, seen from the front three-quarter",
   "/studio/bicycle-design-side-view.jpg": "Side view of the black bicycle showing the frame compartment, saddlebags and long, low frame",
@@ -405,9 +406,9 @@ export const projects = [
     tag: "tooling",
     description:
       "Injection mould design for a precision water flosser, engineered for mass production.",
-    cover: "/water flosser mold design/1.jpeg",
+    cover: "/water flosser mold design/main-cover.jpg",
     media: [
-      "/water flosser mold design/1.jpeg",
+      "/water flosser mold design/main-cover.jpg",
       "/water flosser mold design/2.jpeg",
       "/water flosser mold design/3.jpeg",
       "/water flosser mold design/4.jpeg",
