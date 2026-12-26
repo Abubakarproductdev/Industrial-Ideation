@@ -28,6 +28,11 @@ const imageAlt = {
   "/studio/trimmer-1.jpg": "Exploded view of the AutoFade trimmer: motor, blade carriage, housing halves, display and circuit board",
   "/Car Trash Can/in-car-cover.jpg": "Hand pressing the lid of a black and copper car trash can sitting in a cup holder",
   "/water flosser mold design/main-cover.jpg": "Hand holding a white water flosser handle with a hooked top and a metal ring at the base, on black",
+  "/studio/robotic-hand-main.jpg": "Black and metal robotic hand, palm up, with the index finger stretched out and the other fingers curled, on white",
+  "/studio/robotic-hand-card-tall.jpg": "Black and metal robotic hand, palm up, with the index finger stretched out and the other fingers curled, on white",
+  "/studio/robotic-hand-back-tall.jpg": "Back of the robotic hand hanging down, showing the black housing, metal finger links and jointed thumb",
+  "/studio/robotic-hand-curled-dark-tall.jpg": "Robotic hand on black with the index finger raised and the other fingers half closed",
+  "/studio/robotic-hand-pointing-tall.jpg": "Robotic hand pointing upwards, with the metal finger links and pinned joints in view",
   "/studio/bicycle-design-main.jpg": "Side profile of a matt black bicycle on black, with a round headlight, a storage compartment in the frame and rear saddlebags",
   "/studio/bicycle-design-hero.jpg": "Matt black bicycle with a round headlight, a storage compartment in the frame and leather saddlebags, seen from the front three-quarter",
   "/studio/bicycle-design-side-view.jpg": "Side view of the black bicycle showing the frame compartment, saddlebags and long, low frame",
@@ -122,6 +127,29 @@ export const projects = [
     ],
   },
 
+  {
+    slug: "robotic-hand",
+    title: "Robotic Hand",
+    category: "rendering",
+    tag: "product",
+    description:
+      "A five-finger robotic hand with metal finger links and a matt black housing, shown in photoreal renders.",
+    cover: "/studio/robotic-hand-main.jpg",
+    pdfCover: "/studio/robotic-hand-card-tall.jpg", // the cover with more backdrop above and below
+    focus: "50% 0%", // keeps the raised fingertip in the portfolio card
+    media: [
+      "/studio/robotic-hand-main.jpg",
+      "/studio/robotic-hand-back-tall.jpg",
+      "/studio/robotic-hand-curled-dark-tall.jpg",
+      "/studio/robotic-hand-pointing-tall.jpg",
+    ],
+    caseStudy: [
+      { title: "Goal", content: "Present a robotic hand that follows the proportions of a human one, with its mechanical parts left in view." },
+      { title: "Fingers and thumb", content: "Four fingers and a jointed thumb, each built from metal links joined by pins, with dark, softly rounded tips." },
+      { title: "Details", list: ["Fine raised lines on the palm and fingertips", "A matt black housing around the palm and wrist", "Bare metal links that contrast with the dark parts"] },
+      { title: "Outcome", content: "A set of renders showing the hand in different poses, on light and dark backgrounds." },
+    ],
+  },
   {
     slug: "bicycle-design",
     title: "Bicycle Design",
@@ -500,6 +528,7 @@ const tiles = {
   "boat-design": ["light", "wide", "3D Visualisation · Rendering"],
   "spam-packaging": ["light", "tall", "Packaging · Rendering"],
   greenhouse: ["dark", "wide", "Architecture · Rendering"],
+  "robotic-hand": ["light", "wide", "Product Design · Rendering"],
   "bicycle-design": ["dark", "wide", "Product Design · Rendering"],
   "autofade-trimmer": ["dark", "tall", "Product Design · Mechanism"],
   "perfume-bottle": ["light", "tall", "Product Design · Glass"],
@@ -526,6 +555,7 @@ const covers = {
   "boat-design": [2.12, "#acacac"],
   "spam-packaging": [0.75],
   greenhouse: [1.79],
+  "robotic-hand": [1.38],
   "bicycle-design": [1.78, "#000"],
   "autofade-trimmer": [0.8],
   "perfume-bottle": [0.8, "#dad9d7"],
@@ -548,6 +578,7 @@ const covers = {
 // Portfolio cards are 3:4 portraits; projects whose cover is a wide photo can
 // use one of their portrait images there instead.
 const cards = {
+  "robotic-hand": "/studio/robotic-hand-curled-dark-tall.jpg",
   "oil-massager": "/studio/wall-mounted-oil-sprayer-dark-tall.jpg",
   "retractable-marker": "/studio/retractable-marker-extended-retracted-tall.jpg",
 };
@@ -574,8 +605,8 @@ export const productGroups = [
     id: "automotive-electronics",
     label: "Automotive & Electronics",
     short: "Auto & Electronics",
-    blurb: "A bicycle redesign, car accessories and an electronics enclosure.",
-    slugs: ["bicycle-design", "wooden-powerbank", "waterproof-trash-can", "seat-back-car-bin"],
+    blurb: "A bicycle redesign, a robotic hand, car accessories and an electronics enclosure.",
+    slugs: ["bicycle-design", "robotic-hand", "wooden-powerbank", "waterproof-trash-can", "seat-back-car-bin"],
   },
   {
     id: "home-kids-sport",
@@ -624,7 +655,7 @@ export const getGroup = (id) => productGroups.find((g) => g.id === id);
 // { stack: [...] } puts tiles one above the other in a single column.
 export const homeRows = [
   [{ slug: "bicycle-design" }],
-  [{ slug: "water-flosser-mold" }, { slug: "smart-infant-chair" }],
+  [{ slug: "water-flosser-mold" }, { slug: "robotic-hand" }],
   [{ slug: "wooden-powerbank" }, { slug: "spam-packaging" }],
   [{ slug: "autofade-trimmer" }, { slug: "oil-massager" }],
   [{ slug: "waterproof-trash-can" }, { slug: "miswak-holder" }],

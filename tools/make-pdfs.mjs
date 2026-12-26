@@ -38,7 +38,7 @@ const esc = (s) =>
 
 // The cover frame is nearly square: a wide photo would lose both ends, so use
 // the project's portrait card image instead when it has one.
-const coverOf = (p) => (p.ar > 1.5 && p.card) || p.cover;
+const coverOf = (p) => p.pdfCover || (p.ar > 1.5 && p.card) || p.cover;
 
 // ── Content for one project ───────────────────────────────────────────
 function collect(p) {
