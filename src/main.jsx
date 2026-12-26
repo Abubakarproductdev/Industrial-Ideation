@@ -19,7 +19,6 @@ import {
   approachSteps,
   categories,
   categoryLabel,
-  categoryShort,
   contact,
   contextImages,
   faqs,
@@ -1008,26 +1007,18 @@ function Masonry(props) {
   );
 }
 
-// ── Work tile (shared by Featured Work and Portfolio) ────────────────
+// ── Work tile (home): just the picture. The name is only in the link label.
 function Tile(props) {
   const p = props.project;
-  let text;
-  // Long tags scroll sideways on hover instead of being cut off
-  const measure = () => {
-    const over = text.scrollWidth - text.clientWidth;
-    text.classList.toggle("is-overflow", over > 0);
-    text.style.setProperty("--shift", `${-(over + 6)}px`);
-  };
   return (
     <a
       href={`/portfolio/${p.slug}`}
       class="tile"
       aria-label={`${p.title} — ${p.discipline}`}
       // classList (not class) so the reveal directive's classes survive
-      classList={{ [props.class ?? ""]: !!props.class, "tile--dark": p.tone === "dark" }}
+      classList={{ [props.class ?? ""]: !!props.class }}
       style={{ "--ar": props.ar ?? tileAR(p) }}
       onClick={onLinkClick}
-      onMouseEnter={measure}
       use:reveal={props.delay ?? 0}
     >
       <div class="tile__media" style={p.plate ? { "background-color": p.plate } : undefined}>
@@ -1041,21 +1032,6 @@ function Tile(props) {
           decoding="async"
           style={p.focus ? { "object-position": p.focus } : undefined}
         />
-      </div>
-      <div class="tile__ui">
-        <span class="chip">
-          <span class="chip__text" ref={text}>
-            <span class="chip__track">
-              <span>{categoryShort(p.category)}</span>
-              <span class="chip__dot" aria-hidden="true">
-                ·
-              </span>
-              <span>{p.title}</span>
-            </span>
-          </span>
-          <Icon name="arrow-right" size={12} class="chip__arrow" />
-        </span>
-        <span class="tile__meta">{p.discipline}</span>
       </div>
     </a>
   );

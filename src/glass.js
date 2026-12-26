@@ -66,8 +66,7 @@ function behind(x, y) {
       const found = AROUND.map(([dx, dy]) => pictureColour(el, x + dx, y + dy)).filter(Boolean);
       if (found.length) return found.reduce((t, c) => t + light(c), 0) / found.length;
     } else {
-      // the labels on the product photos are painted on a layer of their own
-      const colour = solidColour(getComputedStyle(el)) ?? (el.matches(".chip") && solidColour(getComputedStyle(el, "::before")));
+      const colour = solidColour(getComputedStyle(el));
       if (colour) return light(colour);
     }
   }

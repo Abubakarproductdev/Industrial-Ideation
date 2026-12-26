@@ -492,9 +492,9 @@ export const projects = [
 ];
 
 // ── Tile settings for the work grids ──────────────────────────────────
-// tone:  "dark" = dark image → white hover caption; "light" = black caption
+// tone:  "dark" or "light" picture (not shown anywhere at the moment)
 // shape: tile proportion in the Portfolio grid — tall (4:5), square, wide (3:2)
-// discipline: line that fades in at the bottom of a tile on hover
+// discipline: read out with the name in the link label (screen readers)
 const tiles = {
   "boat-design": ["light", "wide", "3D Visualisation · Rendering"],
   "spam-packaging": ["light", "tall", "Packaging · Rendering"],
@@ -614,10 +614,6 @@ for (const p of projects) {
   }
 }
 export const getGroup = (id) => productGroups.find((g) => g.id === id);
-
-// Short label shown first in each tile's tag, e.g. "Prototype · Perfume Bottle"
-export const categoryShort = (id) =>
-  ({ manufacturing: "Manufacturing", rendering: "Blender Studio", prototype: "Prototype" })[id] ?? id;
 
 // Home page "Featured Work": a hand-picked set of rows, top to bottom.
 // Tiles in a row share one height; each one's width follows its proportion
