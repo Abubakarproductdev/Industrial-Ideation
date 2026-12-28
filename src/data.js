@@ -694,9 +694,9 @@ export const getGroup = (id) => productGroups.find((g) => g.id === id);
 export const homeRows = [
   [{ slug: "bicycle-design" }],
   [{ slug: "water-flosser-mold" }, { slug: "robotic-hand" }],
-  [{ slug: "joystick-mouse", ar: 1 }, { slug: "spam-packaging" }],
-  [{ slug: "autofade-trimmer" }, { slug: "oil-massager" }],
-  [{ slug: "waterproof-trash-can" }, { slug: "miswak-holder" }],
+  // three to a row here: the mouse film is 720 px, so a bigger tile looks blurry
+  [{ slug: "joystick-mouse", ar: 1 }, { slug: "spam-packaging" }, { slug: "oil-massager" }],
+  [{ slug: "autofade-trimmer" }, { slug: "waterproof-trash-can" }, { slug: "miswak-holder" }],
 ];
 
 export const getProject = (slug) => projects.find((p) => p.slug === slug);

@@ -849,7 +849,8 @@ button {
 }
 .project__film {
   position: relative;
-  width: min(100%, 86vh);
+  /* the film is 720 px, so it stays small enough to look sharp */
+  width: min(100%, 540px, 60vh);
   aspect-ratio: 1;
   margin: 0 auto;
   overflow: hidden;
