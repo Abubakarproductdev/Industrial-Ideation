@@ -943,6 +943,48 @@ function playInView(el) {
   onCleanup(() => io.disconnect());
 }
 
+// A silent, looping cover film with no controls. It downloads only when it is
+// about to scroll into view and plays only while it is there. The photo under
+// it stays in place until the film is really playing, so nobody sees an empty
+// box or a play button (slow connection, battery saver, reduced motion).
+function Film(props) {
+  let el;
+  const [playing, setPlaying] = createSignal(false);
+  onMount(() => {
+    if (!("IntersectionObserver" in window) || reducedMotion || navigator.connection?.saveData) return;
+    el.muted = true;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return el.pause();
+        if (!el.src) el.src = asset(props.src);
+        el.play().catch(() => {});
+      },
+      { rootMargin: "200px 0px" },
+    );
+    io.observe(el);
+    onCleanup(() => {
+      io.disconnect();
+      el.pause();
+    });
+  });
+  return (
+    <video
+      ref={el}
+      class="film"
+      classList={{ "is-playing": playing() }}
+      muted
+      loop
+      playsinline
+      preload="none"
+      disablepictureinpicture
+      disableremoteplayback
+      tabindex="-1"
+      aria-hidden="true"
+      onPlaying={() => setPlaying(true)}
+    />
+  );
+}
+
 // ── Masonry (gap-free columns) ────────────────────────────────────────
 function useMedia(query) {
   const mq = window.matchMedia(query);
@@ -1010,6 +1052,7 @@ function Masonry(props) {
 // ── Work tile (home): just the picture. The name is only in the link label.
 function Tile(props) {
   const p = props.project;
+  const image = p.film?.still ?? p.cover;
   return (
     <a
       href={`/portfolio/${p.slug}`}
@@ -1024,14 +1067,17 @@ function Tile(props) {
       <div class="tile__media" style={p.plate ? { "background-color": p.plate } : undefined}>
         <img
           classList={{ "is-contain": p.fit === "contain" }}
-          srcset={srcSet(p.cover)}
+          srcset={srcSet(image)}
           sizes={props.sizes ?? "(max-width: 799px) 100vw, 50vw"}
-          src={asset(p.cover)}
-          alt={altFor(p.cover, p)}
+          src={asset(image)}
+          alt={altFor(image, p)}
           loading={props.eager ? "eager" : "lazy"}
           decoding="async"
           style={p.focus ? { "object-position": p.focus } : undefined}
         />
+        <Show when={p.film}>
+          <Film src={p.film.src} />
+        </Show>
       </div>
     </a>
   );
@@ -1072,6 +1118,9 @@ function Card(props) {
           decoding="async"
           style={p.focus ? { "object-position": p.focus } : undefined}
         />
+        <Show when={p.film}>
+          <Film src={p.film.src} />
+        </Show>
         <span class="card__name">{p.title}</span>
       </div>
     </a>
@@ -1344,8 +1393,9 @@ function ProjectPage(props) {
 
   const index = projects.indexOf(project);
   const next = projects[(index + 1) % projects.length];
-  const gallery = project.media.filter((m) => m !== project.cover);
-  const viewable = [project.cover, ...gallery, ...(project.drawings ?? [])].filter(
+  // with a film as the cover, the cover photo moves into the gallery
+  const gallery = project.media.filter((m) => project.film || m !== project.cover);
+  const viewable = [...new Set([project.cover, ...gallery, ...(project.drawings ?? [])])].filter(
     (m) => !isVideo(m),
   );
   const [lightbox, setLightbox] = createSignal(-1);
@@ -1377,16 +1427,26 @@ function ProjectPage(props) {
       </header>
 
       <figure class="project__cover" use:reveal>
-        <button type="button" class="zoom" onClick={() => open(project.cover)} aria-label="View image full screen">
-          <img
-            srcset={srcSet(project.cover)}
-            sizes="(max-width: 1440px) 100vw, 1440px"
-            src={asset(project.cover)}
-            alt={altFor(project.cover, project)}
-            fetchpriority="high"
-            decoding="async"
-          />
-        </button>
+        <Show
+          when={project.film}
+          fallback={
+            <button type="button" class="zoom" onClick={() => open(project.cover)} aria-label="View image full screen">
+              <img
+                srcset={srcSet(project.cover)}
+                sizes="(max-width: 1440px) 100vw, 1440px"
+                src={asset(project.cover)}
+                alt={altFor(project.cover, project)}
+                fetchpriority="high"
+                decoding="async"
+              />
+            </button>
+          }
+        >
+          <div class="project__film">
+            <img src={asset(smallSrc(project.film.still))} alt={altFor(project.film.still, project)} fetchpriority="high" decoding="async" />
+            <Film src={project.film.src} />
+          </div>
+        </Show>
       </figure>
 
       <section class="case">

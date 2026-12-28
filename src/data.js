@@ -29,6 +29,7 @@ const imageAlt = {
   "/Car Trash Can/in-car-cover.jpg": "Hand pressing the lid of a black and copper car trash can sitting in a cup holder",
   "/water flosser mold design/main-cover.jpg": "Hand holding a white water flosser handle with a hooked top and a metal ring at the base, on black",
   "/studio/joystick-mouse-cover.jpg": "Two joystick mice standing back to back on a light grey background, one dark grey and one pale grey with its thumb joystick in view",
+  "/studio/joystick-mouse-still.jpg": "Two joystick mice standing back to back on a light grey background, one dark grey and one pale grey",
   "/studio/joystick-mouse-card-tall.jpg": "Two joystick mice standing back to back on a light grey background, one dark grey and one pale grey with its thumb joystick in view",
   "/studio/joystick-mouse-top.jpg": "Pale grey computer mouse with a metal scroll wheel and a side joystick, seen from above next to a laptop on black leather",
   "/studio/joystick-mouse-three-quarter-tall.jpg": "Pale grey mouse on black leather, with four top buttons, a ridged scroll wheel and a joystick on the left side",
@@ -143,6 +144,8 @@ export const projects = [
     description:
       "A computer mouse with a thumb joystick on the side, four top buttons and a ridged metal-look scroll wheel, designed inside and out.",
     cover: "/studio/joystick-mouse-cover.jpg",
+    // plays over the cover on the site; the still shows until it starts
+    film: { src: "/studio/joystick-mouse-film.mp4", still: "/studio/joystick-mouse-still.jpg" },
     media: [
       "/studio/joystick-mouse-cover.jpg",
       "/studio/joystick-mouse-top.jpg",
@@ -691,7 +694,7 @@ export const getGroup = (id) => productGroups.find((g) => g.id === id);
 export const homeRows = [
   [{ slug: "bicycle-design" }],
   [{ slug: "water-flosser-mold" }, { slug: "robotic-hand" }],
-  [{ slug: "joystick-mouse" }, { slug: "spam-packaging" }],
+  [{ slug: "joystick-mouse", ar: 1 }, { slug: "spam-packaging" }],
   [{ slug: "autofade-trimmer" }, { slug: "oil-massager" }],
   [{ slug: "waterproof-trash-can" }, { slug: "miswak-holder" }],
 ];

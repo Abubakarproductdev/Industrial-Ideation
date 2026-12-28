@@ -5,7 +5,27 @@
 const THUMB = 48;
 const thumbs = new Map(); // picture address → tiny copy, null while loading
 
+// a film keeps changing, so its tiny copy is taken again a few times a second
+const films = new WeakMap();
+function frameOf(film) {
+  if (film.readyState < 2 || getComputedStyle(film).opacity < 0.5) return null;
+  let f = films.get(film);
+  if (f && performance.now() - f.at < 250) return f;
+  if (!f) {
+    const canvas = document.createElement("canvas");
+    canvas.width = THUMB;
+    canvas.height = Math.max(1, Math.round((THUMB * film.videoHeight) / film.videoWidth));
+    f = { w: canvas.width, h: canvas.height, ctx: canvas.getContext("2d", { willReadFrequently: true }) };
+    films.set(film, f);
+  }
+  f.ctx.drawImage(film, 0, 0, f.w, f.h);
+  f.data = f.ctx.getImageData(0, 0, f.w, f.h).data;
+  f.at = performance.now();
+  return f;
+}
+
 function thumbOf(img) {
+  if (img.tagName === "VIDEO") return frameOf(img);
   const key = img.currentSrc || img.src;
   if (thumbs.has(key)) return thumbs.get(key);
   if (!img.complete || !img.naturalWidth) return null;
@@ -30,15 +50,17 @@ function thumbOf(img) {
 function pictureColour(img, x, y) {
   const thumb = thumbOf(img);
   if (!thumb) return null;
+  const nw = img.naturalWidth || img.videoWidth;
+  const nh = img.naturalHeight || img.videoHeight;
   const box = img.getBoundingClientRect();
   const css = getComputedStyle(img);
   let w = box.width;
   let h = box.height;
   if (css.objectFit === "cover" || css.objectFit === "contain") {
     const fit = css.objectFit === "cover" ? Math.max : Math.min;
-    const scale = fit(box.width / img.naturalWidth, box.height / img.naturalHeight);
-    w = img.naturalWidth * scale;
-    h = img.naturalHeight * scale;
+    const scale = fit(box.width / nw, box.height / nh);
+    w = nw * scale;
+    h = nh * scale;
   }
   const [ox, oy] = css.objectPosition.split(" ").map((v) => (v.endsWith("%") ? parseFloat(v) / 100 : 0.5));
   const u = (x - box.left - (box.width - w) * ox) / w;
@@ -62,7 +84,7 @@ function behind(x, y) {
     // a photo that has not faded in yet is not behind anything
     const fading = el.closest(".reveal");
     if (fading && getComputedStyle(fading).opacity < 0.5) continue;
-    if (el.tagName === "IMG") {
+    if (el.tagName === "IMG" || el.tagName === "VIDEO") {
       const found = AROUND.map(([dx, dy]) => pictureColour(el, x + dx, y + dy)).filter(Boolean);
       if (found.length) return found.reduce((t, c) => t + light(c), 0) / found.length;
     } else {
@@ -112,11 +134,14 @@ export function matchBackground(bar) {
   look();
   addEventListener("scroll", soon, { passive: true });
   addEventListener("resize", soon);
+  // a playing film reports a few times a second; keep up with its cuts
+  document.addEventListener("timeupdate", soon, true);
   // catches page changes and photos that finish loading
   const timer = setInterval(look, 700);
   return () => {
     removeEventListener("scroll", soon);
     removeEventListener("resize", soon);
+    document.removeEventListener("timeupdate", soon, true);
     clearInterval(timer);
     clearTimeout(waiting);
   };
