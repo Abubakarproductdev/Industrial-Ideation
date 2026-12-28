@@ -28,6 +28,12 @@ const imageAlt = {
   "/studio/trimmer-1.jpg": "Exploded view of the AutoFade trimmer: motor, blade carriage, housing halves, display and circuit board",
   "/Car Trash Can/in-car-cover.jpg": "Hand pressing the lid of a black and copper car trash can sitting in a cup holder",
   "/water flosser mold design/main-cover.jpg": "Hand holding a white water flosser handle with a hooked top and a metal ring at the base, on black",
+  "/studio/joystick-mouse-main.jpg": "Pale grey computer mouse with a metal scroll wheel and a side joystick, seen from above next to a laptop on black leather",
+  "/studio/joystick-mouse-three-quarter-tall.jpg": "Pale grey mouse on black leather, with four top buttons, a ridged scroll wheel and a joystick on the left side",
+  "/studio/joystick-mouse-in-hand-tall.jpg": "Hand using the mouse, with the thumb resting beside the joystick",
+  "/studio/joystick-mouse-inside.jpg": "Inside of the mouse: circuit board, switches, large scroll wheel, USB-C port and joystick module on the base plate",
+  "/studio/joystick-mouse-joystick-tall.jpg": "Close-up of the metal thumb joystick set into the side of the mouse",
+  "/studio/joystick-mouse-exploded-tall.jpg": "Exploded view of the mouse: button panels, shell, scroll wheel, joystick module, circuit board, base plate and screws",
   "/studio/robotic-hand-main.jpg": "Black and metal robotic hand, palm up, with the index finger stretched out and the other fingers curled, on white",
   "/studio/robotic-hand-card-tall.jpg": "Black and metal robotic hand, palm up, with the index finger stretched out and the other fingers curled, on white",
   "/studio/robotic-hand-back-tall.jpg": "Back of the robotic hand hanging down, showing the black housing, metal finger links and jointed thumb",
@@ -127,6 +133,29 @@ export const projects = [
     ],
   },
 
+  {
+    slug: "joystick-mouse",
+    title: "Mechanical Mouse with Joystick",
+    category: "rendering",
+    tag: "product",
+    description:
+      "A computer mouse with a thumb joystick on the side, four top buttons and a ridged metal-look scroll wheel, designed inside and out.",
+    cover: "/studio/joystick-mouse-main.jpg",
+    media: [
+      "/studio/joystick-mouse-main.jpg",
+      "/studio/joystick-mouse-three-quarter-tall.jpg",
+      "/studio/joystick-mouse-in-hand-tall.jpg",
+      "/studio/joystick-mouse-inside.jpg",
+      "/studio/joystick-mouse-joystick-tall.jpg",
+      "/studio/joystick-mouse-exploded-tall.jpg",
+    ],
+    caseStudy: [
+      { title: "Goal", content: "Add a joystick to an everyday mouse, placed where the thumb already rests, and keep the outside simple." },
+      { title: "Controls", list: ["A thumb joystick set into the left side", "Four button panels on top, split around the scroll wheel", "A large scroll wheel with a ridged rim for grip"] },
+      { title: "Inside", list: ["A circuit board with a switch for each button and a USB-C port", "The joystick as a separate module, held by its own screw", "A flat base plate with screw posts that closes the shell from below"] },
+      { title: "Outcome", content: "A complete design shown from the outside, in the hand, with the shell removed and as an exploded view." },
+    ],
+  },
   {
     slug: "robotic-hand",
     title: "Robotic Hand",
@@ -528,6 +557,7 @@ const tiles = {
   "boat-design": ["light", "wide", "3D Visualisation · Rendering"],
   "spam-packaging": ["light", "tall", "Packaging · Rendering"],
   greenhouse: ["dark", "wide", "Architecture · Rendering"],
+  "joystick-mouse": ["dark", "tall", "Product Design · Mechanism"],
   "robotic-hand": ["light", "wide", "Product Design · Rendering"],
   "bicycle-design": ["dark", "wide", "Product Design · Rendering"],
   "autofade-trimmer": ["dark", "tall", "Product Design · Mechanism"],
@@ -555,6 +585,7 @@ const covers = {
   "boat-design": [2.12, "#acacac"],
   "spam-packaging": [0.75],
   greenhouse: [1.79],
+  "joystick-mouse": [0.86],
   "robotic-hand": [1.38],
   "bicycle-design": [1.78, "#000"],
   "autofade-trimmer": [0.8],
@@ -605,8 +636,8 @@ export const productGroups = [
     id: "automotive-electronics",
     label: "Automotive & Electronics",
     short: "Auto & Electronics",
-    blurb: "A bicycle redesign, a robotic hand, car accessories and an electronics enclosure.",
-    slugs: ["bicycle-design", "robotic-hand", "wooden-powerbank", "waterproof-trash-can", "seat-back-car-bin"],
+    blurb: "A bicycle redesign, a robotic hand, a joystick mouse, car accessories and an electronics enclosure.",
+    slugs: ["bicycle-design", "robotic-hand", "joystick-mouse", "wooden-powerbank", "waterproof-trash-can", "seat-back-car-bin"],
   },
   {
     id: "home-kids-sport",
@@ -656,7 +687,7 @@ export const getGroup = (id) => productGroups.find((g) => g.id === id);
 export const homeRows = [
   [{ slug: "bicycle-design" }],
   [{ slug: "water-flosser-mold" }, { slug: "robotic-hand" }],
-  [{ slug: "wooden-powerbank" }, { slug: "spam-packaging" }],
+  [{ slug: "joystick-mouse", ar: 1 }, { slug: "spam-packaging" }],
   [{ slug: "autofade-trimmer" }, { slug: "oil-massager" }],
   [{ slug: "waterproof-trash-can" }, { slug: "miswak-holder" }],
 ];
