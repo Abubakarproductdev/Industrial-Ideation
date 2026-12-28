@@ -28,7 +28,9 @@ const imageAlt = {
   "/studio/trimmer-1.jpg": "Exploded view of the AutoFade trimmer: motor, blade carriage, housing halves, display and circuit board",
   "/Car Trash Can/in-car-cover.jpg": "Hand pressing the lid of a black and copper car trash can sitting in a cup holder",
   "/water flosser mold design/main-cover.jpg": "Hand holding a white water flosser handle with a hooked top and a metal ring at the base, on black",
-  "/studio/joystick-mouse-main.jpg": "Pale grey computer mouse with a metal scroll wheel and a side joystick, seen from above next to a laptop on black leather",
+  "/studio/joystick-mouse-cover.jpg": "Two joystick mice standing back to back on a light grey background, one dark grey and one pale grey with its thumb joystick in view",
+  "/studio/joystick-mouse-card-tall.jpg": "Two joystick mice standing back to back on a light grey background, one dark grey and one pale grey with its thumb joystick in view",
+  "/studio/joystick-mouse-top.jpg": "Pale grey computer mouse with a metal scroll wheel and a side joystick, seen from above next to a laptop on black leather",
   "/studio/joystick-mouse-three-quarter-tall.jpg": "Pale grey mouse on black leather, with four top buttons, a ridged scroll wheel and a joystick on the left side",
   "/studio/joystick-mouse-in-hand-tall.jpg": "Hand using the mouse, with the thumb resting beside the joystick",
   "/studio/joystick-mouse-inside.jpg": "Inside of the mouse: circuit board, switches, large scroll wheel, USB-C port and joystick module on the base plate",
@@ -140,9 +142,10 @@ export const projects = [
     tag: "product",
     description:
       "A computer mouse with a thumb joystick on the side, four top buttons and a ridged metal-look scroll wheel, designed inside and out.",
-    cover: "/studio/joystick-mouse-main.jpg",
+    cover: "/studio/joystick-mouse-cover.jpg",
     media: [
-      "/studio/joystick-mouse-main.jpg",
+      "/studio/joystick-mouse-cover.jpg",
+      "/studio/joystick-mouse-top.jpg",
       "/studio/joystick-mouse-three-quarter-tall.jpg",
       "/studio/joystick-mouse-in-hand-tall.jpg",
       "/studio/joystick-mouse-inside.jpg",
@@ -557,7 +560,7 @@ const tiles = {
   "boat-design": ["light", "wide", "3D Visualisation · Rendering"],
   "spam-packaging": ["light", "tall", "Packaging · Rendering"],
   greenhouse: ["dark", "wide", "Architecture · Rendering"],
-  "joystick-mouse": ["dark", "tall", "Product Design · Mechanism"],
+  "joystick-mouse": ["light", "wide", "Product Design · Mechanism"],
   "robotic-hand": ["light", "wide", "Product Design · Rendering"],
   "bicycle-design": ["dark", "wide", "Product Design · Rendering"],
   "autofade-trimmer": ["dark", "tall", "Product Design · Mechanism"],
@@ -585,7 +588,7 @@ const covers = {
   "boat-design": [2.12, "#acacac"],
   "spam-packaging": [0.75],
   greenhouse: [1.79],
-  "joystick-mouse": [0.86],
+  "joystick-mouse": [1.8],
   "robotic-hand": [1.38],
   "bicycle-design": [1.78, "#000"],
   "autofade-trimmer": [0.8],
@@ -609,6 +612,7 @@ const covers = {
 // Portfolio cards are 3:4 portraits; projects whose cover is a wide photo can
 // use one of their portrait images there instead.
 const cards = {
+  "joystick-mouse": "/studio/joystick-mouse-card-tall.jpg", // the cover with more backdrop above
   "robotic-hand": "/studio/robotic-hand-curled-dark-tall.jpg",
   "oil-massager": "/studio/wall-mounted-oil-sprayer-dark-tall.jpg",
   "retractable-marker": "/studio/retractable-marker-extended-retracted-tall.jpg",
@@ -687,7 +691,7 @@ export const getGroup = (id) => productGroups.find((g) => g.id === id);
 export const homeRows = [
   [{ slug: "bicycle-design" }],
   [{ slug: "water-flosser-mold" }, { slug: "robotic-hand" }],
-  [{ slug: "joystick-mouse", ar: 1 }, { slug: "spam-packaging" }],
+  [{ slug: "joystick-mouse" }, { slug: "spam-packaging" }],
   [{ slug: "autofade-trimmer" }, { slug: "oil-massager" }],
   [{ slug: "waterproof-trash-can" }, { slug: "miswak-holder" }],
 ];
