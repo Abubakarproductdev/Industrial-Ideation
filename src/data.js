@@ -23,11 +23,13 @@ const imageAlt = {
   "/studio/autofade-hair-trimmer-hero.jpg": "Cordless hair trimmer with a faceted graphite body and exposed steel blade head on a pale grey background",
   "/studio/autofade-hair-trimmer-side-dark.jpg": "Side profile of the AutoFade hair trimmer lit by a narrow rim light on black",
   "/studio/autofade-hair-trimmer-in-hand-tall.jpg": "Hand holding the AutoFade hair trimmer, blade head pointing up",
+  "/studio/autofade-hair-trimmer-in-hand-wide.jpg": "Hand holding the AutoFade hair trimmer, blade head pointing up",
   "/studio/autofade-hair-trimmer-blade-detail-tall.jpg": "Close-up of the trimmer's steel blade, pivot and linkage arm",
   "/studio/autofade-hair-trimmer-top-view-tall.jpg": "Hair trimmer seen from above, showing the inset display window",
   "/studio/trimmer-1.jpg": "Exploded view of the AutoFade trimmer: motor, blade carriage, housing halves, display and circuit board",
   "/Car Trash Can/in-car-cover.jpg": "Hand pressing the lid of a black and copper car trash can sitting in a cup holder",
   "/water flosser mold design/main-cover.jpg": "Hand holding a white water flosser handle with a hooked top and a metal ring at the base, on black",
+  "/studio/biosensor-patch-wide.jpg": "Biosensor patch seen from above, a plain white disc with a fine textile surface",
   "/studio/biosensor-patch-main.jpg": "Thin round white biosensor patch tilted on a grey background, with the needle just visible underneath",
   "/studio/biosensor-patch-card-tall.jpg": "Biosensor patch seen from above, a plain white disc with a fine textile surface",
   "/studio/biosensor-patch-on-arm.jpg": "Small round white biosensor patch on the inside of a forearm, showing its real size",
@@ -733,8 +735,11 @@ export const homeRows = [
   [{ slug: "water-flosser-mold" }, { slug: "robotic-hand" }],
   // the wide photo beside it keeps the mouse film small: it is 720 px, so a
   // bigger tile looks blurry
-  [{ slug: "joystick-mouse", ar: 1 }, { slug: "oil-massager", ar: 1.58 }],
-  [{ slug: "autofade-trimmer" }, { slug: "waterproof-trash-can" }, { slug: "spam-packaging" }, { slug: "miswak-holder" }],
+  [{ slug: "oil-massager", ar: 1.58 }, { slug: "joystick-mouse", ar: 1 }],
+  // image = a wider version of the cover (more backdrop), used only here. It
+  // keeps the row low, so the smaller miswak and trash can photos stay sharp
+  [{ slug: "biosensor-patch", ar: 1.8, image: "/studio/biosensor-patch-wide.jpg" }, { slug: "miswak-holder" }],
+  [{ slug: "waterproof-trash-can" }, { slug: "autofade-trimmer", ar: 1.4, image: "/studio/autofade-hair-trimmer-in-hand-wide.jpg" }],
 ];
 
 export const getProject = (slug) => projects.find((p) => p.slug === slug);

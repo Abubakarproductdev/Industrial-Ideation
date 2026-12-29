@@ -1053,7 +1053,7 @@ function Masonry(props) {
 // ── Work tile (home): just the picture. The name is only in the link label.
 function Tile(props) {
   const p = props.project;
-  const image = p.film?.still ?? p.cover;
+  const image = props.image ?? p.film?.still ?? p.cover;
   return (
     <a
       href={`/portfolio/${p.slug}`}
@@ -1133,7 +1133,7 @@ function Card(props) {
 function HomeRows() {
   const pick = (it) => {
     const p = projects.find((x) => x.slug === it.slug);
-    return p && { p, ar: it.ar ?? tileAR(p) };
+    return p && { p, ar: it.ar ?? tileAR(p), image: it.image };
   };
   // { stack: [...] } = tiles one above the other at a shared width. Its
   // overall proportion is 1 / (sum of 1/ar) so it lines up with the row.
@@ -1147,7 +1147,7 @@ function HomeRows() {
       .filter(Boolean),
   );
   const tile = (it, r, i, sizes) => (
-    <Tile project={it.p} ar={it.ar} class="home-row__tile" eager={r === 0} delay={i * 80} sizes={sizes} />
+    <Tile project={it.p} ar={it.ar} image={it.image} class="home-row__tile" eager={r === 0} delay={i * 80} sizes={sizes} />
   );
   return (
     <div class="home-rows">
