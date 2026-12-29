@@ -735,10 +735,10 @@ export const homeRows = [
   [{ slug: "water-flosser-mold" }, { slug: "robotic-hand" }],
   // the wide photo beside it keeps the mouse film small: it is 720 px, so a
   // bigger tile looks blurry
-  [{ slug: "oil-massager", ar: 1.58 }, { slug: "joystick-mouse", ar: 1 }],
+  [{ slug: "biosensor-patch", ar: 1.58, image: "/studio/biosensor-patch-wide.jpg" }, { slug: "joystick-mouse", ar: 1 }],
   // image = a wider version of the cover (more backdrop), used only here. It
   // keeps the row low, so the smaller miswak and trash can photos stay sharp
-  [{ slug: "biosensor-patch", ar: 1.8, image: "/studio/biosensor-patch-wide.jpg" }, { slug: "miswak-holder" }],
+  [{ slug: "miswak-holder" }, { slug: "oil-massager", ar: 1.58 }],
   [{ slug: "waterproof-trash-can" }, { slug: "autofade-trimmer", ar: 1.4, image: "/studio/autofade-hair-trimmer-in-hand-wide.jpg" }],
 ];
 
