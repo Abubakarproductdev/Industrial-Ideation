@@ -12,6 +12,7 @@ import {
   onMount,
   splitProps,
 } from "solid-js";
+import { inject } from "@vercel/analytics";
 import { matchBackground } from "./glass";
 import Lenis from "@studio-freight/lenis";
 import {
@@ -2131,6 +2132,9 @@ function Footer() {
 const root = document.getElementById("root");
 root.textContent = ""; // never stack a second copy of the site
 const dispose = render(() => <App />, root);
+
+// Vercel Web Analytics: counts visitors and page views on the live site only
+if (import.meta.env.PROD) inject();
 
 // Dev only: when this file hot-reloads, tear the old app down first —
 // otherwise a second full site (video hero included) appears after the footer.
