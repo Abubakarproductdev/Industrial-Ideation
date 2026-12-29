@@ -28,6 +28,15 @@ const imageAlt = {
   "/studio/trimmer-1.jpg": "Exploded view of the AutoFade trimmer: motor, blade carriage, housing halves, display and circuit board",
   "/Car Trash Can/in-car-cover.jpg": "Hand pressing the lid of a black and copper car trash can sitting in a cup holder",
   "/water flosser mold design/main-cover.jpg": "Hand holding a white water flosser handle with a hooked top and a metal ring at the base, on black",
+  "/studio/biosensor-patch-main.jpg": "Thin round white biosensor patch tilted on a grey background, with the needle just visible underneath",
+  "/studio/biosensor-patch-card-tall.jpg": "Thin round white biosensor patch tilted on a grey background, with the needle just visible underneath",
+  "/studio/biosensor-patch-on-arm.jpg": "Small round white biosensor patch on the inside of a forearm, showing its real size",
+  "/studio/biosensor-patch-top.jpg": "Biosensor patch seen from above, a plain white disc with a fine textile surface",
+  "/studio/biosensor-patch-underside.jpg": "Underside of the biosensor patch, with a clear adhesive rim and a single small needle in the centre",
+  "/studio/biosensor-patch-on-skin.jpg": "Close-up of the round white biosensor patch lying flat on skin",
+  "/studio/biosensor-patch-side.jpg": "Side view of the biosensor patch, showing how thin it is and the short needle below it",
+  "/studio/biosensor-patch-textile.jpg": "Close-up of the fine textile fibres and thin edge of the biosensor patch",
+  "/studio/biosensor-patch-needle.jpg": "Close-up of the small needle standing in a round recess in the base of the biosensor patch",
   "/studio/joystick-mouse-cover.jpg": "Two joystick mice standing back to back on a light grey background, one dark grey and one pale grey with its thumb joystick in view",
   "/studio/joystick-mouse-still.jpg": "Two joystick mice standing back to back on a light grey background, one dark grey and one pale grey",
   "/studio/joystick-mouse-card-tall.jpg": "Two joystick mice standing back to back on a light grey background, one dark grey and one pale grey with its thumb joystick in view",
@@ -136,6 +145,31 @@ export const projects = [
     ],
   },
 
+  {
+    slug: "biosensor-patch",
+    title: "Biosensor Patch",
+    category: "rendering",
+    tag: "product",
+    description:
+      "A small, thin biosensor patch with a soft textile top, an adhesive base and a single fine needle, shown in photoreal renders.",
+    cover: "/studio/biosensor-patch-main.jpg",
+    media: [
+      "/studio/biosensor-patch-main.jpg",
+      "/studio/biosensor-patch-on-arm.jpg",
+      "/studio/biosensor-patch-top.jpg",
+      "/studio/biosensor-patch-underside.jpg",
+      "/studio/biosensor-patch-on-skin.jpg",
+      "/studio/biosensor-patch-side.jpg",
+      "/studio/biosensor-patch-textile.jpg",
+      "/studio/biosensor-patch-needle.jpg",
+    ],
+    caseStudy: [
+      { title: "Goal", content: "Design a biosensor small and thin enough to sit quietly on the skin." },
+      { title: "Top surface", content: "A plain white disc with a fine textile texture and no visible parts." },
+      { title: "Underside", list: ["An adhesive base that holds the patch on the skin", "A single small needle in the centre", "A round recess where the needle meets the base"] },
+      { title: "Outcome", content: "A set of renders showing the patch from every side, up close and at real size on an arm." },
+    ],
+  },
   {
     slug: "joystick-mouse",
     title: "Mechanical Mouse with Joystick",
@@ -563,6 +597,7 @@ const tiles = {
   "boat-design": ["light", "wide", "3D Visualisation · Rendering"],
   "spam-packaging": ["light", "tall", "Packaging · Rendering"],
   greenhouse: ["dark", "wide", "Architecture · Rendering"],
+  "biosensor-patch": ["light", "wide", "Product Design · Rendering"],
   "joystick-mouse": ["light", "wide", "Product Design · Mechanism"],
   "robotic-hand": ["light", "wide", "Product Design · Rendering"],
   "bicycle-design": ["dark", "wide", "Product Design · Rendering"],
@@ -591,6 +626,7 @@ const covers = {
   "boat-design": [2.12, "#acacac"],
   "spam-packaging": [0.75],
   greenhouse: [1.79],
+  "biosensor-patch": [1.25],
   "joystick-mouse": [1.8],
   "robotic-hand": [1.38],
   "bicycle-design": [1.78, "#000"],
@@ -615,6 +651,7 @@ const covers = {
 // Portfolio cards are 3:4 portraits; projects whose cover is a wide photo can
 // use one of their portrait images there instead.
 const cards = {
+  "biosensor-patch": "/studio/biosensor-patch-card-tall.jpg", // the cover with more backdrop above and below
   "joystick-mouse": "/studio/joystick-mouse-card-tall.jpg", // the cover with more backdrop above
   "robotic-hand": "/studio/robotic-hand-curled-dark-tall.jpg",
   "oil-massager": "/studio/wall-mounted-oil-sprayer-dark-tall.jpg",
@@ -643,8 +680,8 @@ export const productGroups = [
     id: "automotive-electronics",
     label: "Automotive & Electronics",
     short: "Auto & Electronics",
-    blurb: "A bicycle redesign, a robotic hand, a joystick mouse, car accessories and an electronics enclosure.",
-    slugs: ["bicycle-design", "robotic-hand", "joystick-mouse", "wooden-powerbank", "waterproof-trash-can", "seat-back-car-bin"],
+    blurb: "A bicycle redesign, a robotic hand, a joystick mouse, a biosensor patch, car accessories and an electronics enclosure.",
+    slugs: ["bicycle-design", "robotic-hand", "joystick-mouse", "biosensor-patch", "wooden-powerbank", "waterproof-trash-can", "seat-back-car-bin"],
   },
   {
     id: "home-kids-sport",

@@ -85,7 +85,7 @@ function render({ p, cs, story, images }, img) {
     if (!i) return "";
     used.add(src);
     const wide = opts.wide ?? i.ar >= 1.15;
-    return `<figure class="fig ${wide ? "fig--wide" : ""} ${i.ar < 0.8 ? "fig--tall" : ""}">
+    return `<figure class="fig ${wide ? "fig--wide" : ""} ${i.ar < 0.8 ? "fig--tall" : ""} ${wide && i.ar >= 1.24 && i.ar < 1.3 ? "fig--half" : ""}">
       <div class="fig__img"><img src="${i.url}" alt=""></div>
       ${caption ? `<figcaption>${esc(caption)}</figcaption>` : ""}
     </figure>`;
@@ -270,6 +270,8 @@ function render({ p, cs, story, images }, img) {
   .fig__img img { display: block; width: 100%; height: auto; max-height: 150mm; object-fit: contain; margin: 0 auto; }
   .grid .fig:not(.fig--wide) .fig__img img { max-height: 105mm; }
   .fig--tall .fig__img img { height: 105mm; }
+  /* 5:4 photos: trimmed a little so that two fit on a page */
+  .grid .fig--half .fig__img img { height: 126mm; object-fit: cover; }
   figcaption { margin-top: 2mm; font-size: 8pt; color: #777; }
 </style></head>
 <body>
