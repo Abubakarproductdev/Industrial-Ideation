@@ -29,7 +29,7 @@ const imageAlt = {
   "/Car Trash Can/in-car-cover.jpg": "Hand pressing the lid of a black and copper car trash can sitting in a cup holder",
   "/water flosser mold design/main-cover.jpg": "Hand holding a white water flosser handle with a hooked top and a metal ring at the base, on black",
   "/studio/biosensor-patch-main.jpg": "Thin round white biosensor patch tilted on a grey background, with the needle just visible underneath",
-  "/studio/biosensor-patch-card-tall.jpg": "Thin round white biosensor patch tilted on a grey background, with the needle just visible underneath",
+  "/studio/biosensor-patch-card-tall.jpg": "Biosensor patch seen from above, a plain white disc with a fine textile surface",
   "/studio/biosensor-patch-on-arm.jpg": "Small round white biosensor patch on the inside of a forearm, showing its real size",
   "/studio/biosensor-patch-top.jpg": "Biosensor patch seen from above, a plain white disc with a fine textile surface",
   "/studio/biosensor-patch-underside.jpg": "Underside of the biosensor patch, with a clear adhesive rim and a single small needle in the centre",
@@ -152,11 +152,11 @@ export const projects = [
     tag: "product",
     description:
       "A small, thin biosensor patch with a soft textile top, an adhesive base and a single fine needle, shown in photoreal renders.",
-    cover: "/studio/biosensor-patch-main.jpg",
+    cover: "/studio/biosensor-patch-top.jpg",
     media: [
-      "/studio/biosensor-patch-main.jpg",
-      "/studio/biosensor-patch-on-arm.jpg",
       "/studio/biosensor-patch-top.jpg",
+      "/studio/biosensor-patch-on-arm.jpg",
+      "/studio/biosensor-patch-main.jpg",
       "/studio/biosensor-patch-underside.jpg",
       "/studio/biosensor-patch-on-skin.jpg",
       "/studio/biosensor-patch-side.jpg",
